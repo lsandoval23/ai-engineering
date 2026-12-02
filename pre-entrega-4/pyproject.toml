@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cloud-rag"
+version = "0.1.0"
+description = "Pre-Entrega 4: scalable hybrid RAG on Pinecone Serverless (BM25 + vectors, RRF, Recall@5/Precision@5)"
+requires-python = ">=3.12"
+# Runtime pins live in requirements.txt (exact versions, dated). This list stays empty on
+# purpose so `pip install -e .` only registers the package and never re-resolves versions.
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-m 'not integration'"
+markers = [
+    "integration: needs PINECONE_API_KEY and network; deselected by default",
+]
