@@ -1,0 +1,50 @@
+# All tunable defaults for the scalable cloud RAG system.
+# Nothing in src/ hardcodes these values: they are loaded and validated at startup by
+# src/cloud_rag/config.py (AppSettings). Secrets do NOT belong here — API keys go in
+# .env (see .env.example). INDEX_NAME, NAMESPACE and EMBEDDING_PROVIDER may also be set
+# in .env, because the course brief requires INDEX_NAME there; the environment wins.
+
+# --- Pinecone index ---------------------------------------------------------------
+# Base name only. config.py appends the embedding provider, so the real index is
+# "cloud-rag-hybrid-local" or "cloud-rag-hybrid-openai". Vectors produced by different
+# models are not comparable even at equal dimension, so they never share an index.
+index_name: cloud-rag-hybrid
+namespace: dev
+cloud: aws
+region: us-east-1
+# Cosine is what the embedding models are trained for (course "error #3": wrong metric).
+metric: cosine
+index_ready_timeout_s: 120.0
+index_ready_poll_s: 1.0
+
+# --- Embeddings -------------------------------------------------------------------
+# "local"  -> intfloat/multilingual-e5-small, 384 dims, keyless   (default)
+# "openai" -> text-embedding-3-small,        1536 dims, needs OPENAI_API_KEY
+# The model name and dimension live in EMBEDDING_MODELS in config.py, never here and
+# never twice: the index dimension is derived from the selected provider.
+embedding_provider: local
+
+# --- Data -------------------------------------------------------------------------
+docs_directory: data/docs
+golden_set_path: data/golden_set.json
+
+# --- Chunking (measured in tokens, not characters) --------------------------------
+# 600/100 sits inside the brief's 500-800 range. The unit is cl100k_base, set
+# explicitly: leaving it out makes langchain-text-splitters default to GPT-2 counts.
+token_encoding: cl100k_base
+chunk_size_tokens: 600
+chunk_overlap_tokens: 100
+
+# --- Ingest -----------------------------------------------------------------------
+# The course's 100-200 range. Pinecone's documented limit is 1000 records / 2 MB per
+# request; 100 records of 384 floats plus ~3-4 KB of text metadata is far below it.
+batch_size: 100
+
+# --- Retrieval --------------------------------------------------------------------
+top_k: 5
+# Weights of the reciprocal-rank fusion performed by EnsembleRetriever. They multiply
+# each retriever's 1/(60+rank) contribution; raw BM25 and cosine scores are NEVER added.
+bm25_weight: 0.5
+vector_weight: 0.5
+# Candidates each retriever contributes to the fusion before it is cut to top_k.
+candidates_per_retriever: 10

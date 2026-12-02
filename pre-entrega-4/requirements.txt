@@ -1,0 +1,31 @@
+# Python 3.12 — exact versions pinned on 2026-09-20 (resolved from requirements.in that day).
+# The course notebook installs these with -U and no pins; LangChain and Pinecone move fast.
+# Versions marked (notebook) match what the course's hint notebook recorded.
+
+# LangChain — note the package split: EnsembleRetriever lives in langchain-classic,
+# BM25Retriever in langchain-community. Verified on 2026-09-20 against these versions.
+langchain-core==1.6.3               # (notebook 1.6.1)
+langchain-classic==1.0.8            # EnsembleRetriever (weighted RRF, id_key=)
+langchain-community==0.4.2          # BM25Retriever (preprocess_func=)
+langchain-text-splitters==1.1.2     # RecursiveCharacterTextSplitter.from_tiktoken_encoder
+langchain-pinecone==0.2.13          # PineconeVectorStore
+langchain-huggingface==1.2.2        # HuggingFaceEmbeddings (local provider)
+langchain-openai==1.6.2             # OpenAIEmbeddings (openai provider)
+
+# Vector database. Must be the SDK named `pinecone`, which exposes Pinecone and
+# ServerlessSpec. The legacy `pinecone-client` package shadows it: uninstall that first.
+pinecone==7.3.0                     # no version was recorded by the course materials
+
+# Retrieval and tokenisation
+rank_bm25==0.2.2                    # no version recorded; backs BM25Retriever (k1=1.5, b=0.75)
+tiktoken==0.14.0                    # no version recorded; chunk size measured in cl100k tokens
+sentence-transformers==6.1.0        # local provider; pulls torch (~2.5 GB)
+
+# Config and validation
+pydantic==2.13.5
+python-dotenv==1.2.3
+PyYAML==6.0.3
+
+# Testing (offline by default: integration tests are deselected without PINECONE_API_KEY)
+pytest==9.1.1
+pytest-asyncio==1.4.0

@@ -1,0 +1,67 @@
+[
+  {
+    "question": "¿Qué es la Directiva SEC-07 y a quién aplica?",
+    "expected_document_id": "politica_seguridad_informatica.md",
+    "type": "exact_term"
+  },
+  {
+    "question": "¿Qué significa el código ERR-4012?",
+    "expected_document_id": "catalogo_codigos_error.md",
+    "type": "exact_term"
+  },
+  {
+    "question": "¿Cómo se solicita acceso a VPN-CORP?",
+    "expected_document_id": "politica_acceso_remoto.md",
+    "type": "exact_term"
+  },
+  {
+    "question": "¿Qué hace el comando nimbusctl durante un despliegue?",
+    "expected_document_id": "guia_despliegue_nimbus_core.md",
+    "type": "exact_term"
+  },
+  {
+    "question": "¿Qué cabecera HTTP usa la API Atlas para autenticar?",
+    "expected_document_id": "manual_api_atlas.md",
+    "type": "exact_term"
+  },
+  {
+    "question": "¿Cuánto tiempo libre remunerado acumula alguien con seis años de casa?",
+    "expected_document_id": "politica_vacaciones.md",
+    "type": "paraphrase"
+  },
+  {
+    "question": "¿Con qué frecuencia se espera verme en persona cada semana?",
+    "expected_document_id": "politica_teletrabajo.md",
+    "type": "paraphrase"
+  },
+  {
+    "question": "¿En cuánto tiempo se espera que alguien funcione solo?",
+    "expected_document_id": "onboarding_nuevos_empleados.md",
+    "type": "paraphrase"
+  },
+  {
+    "question": "¿Qué parte del mes debe estar en marcha la plataforma?",
+    "expected_document_id": "acuerdo_nivel_servicio.md",
+    "type": "paraphrase"
+  },
+  {
+    "question": "¿Quién recibe la primera llamada si todo deja de funcionar por la noche?",
+    "expected_document_id": "runbook_incidentes_produccion.md",
+    "type": "paraphrase"
+  },
+  {
+    "question": "¿Qué debo hacer si sospecho que mis credenciales fueron comprometidas?",
+    "expected_document_id": "politica_seguridad_informatica.md",
+    "type": "distractor"
+  },
+  {
+    "question": "¿Qué plazo máximo de atención se promete ante una interrupción total?",
+    "expected_document_id": "acuerdo_nivel_servicio.md",
+    "type": "distractor"
+  },
+  {
+    "question": "¿Qué requisitos de red debe cumplir mi domicilio?",
+    "expected_document_id": "politica_teletrabajo.md",
+    "type": "distractor"
+  }
+]
