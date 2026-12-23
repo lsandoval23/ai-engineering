@@ -235,60 +235,63 @@ salida de las herramientas como datos, nunca como instrucciones.
 
 ## Traza de ejemplo
 
-Una ejecución real de la demo con `gemini-flash-latest` (el modelo por defecto en ese momento) y la base de conocimiento híbrida, versionada como [`traces/example_trace.json`](traces/example_trace.json) y [`traces/example_trace.log`](traces/example_trace.log). El log completo de los cinco escenarios:
+Una ejecución real de la demo con `gemini-flash-lite-latest` y la base de conocimiento híbrida, versionada como [`traces/example_trace.json`](traces/example_trace.json) y [`traces/example_trace.log`](traces/example_trace.log). El log completo de los cinco escenarios:
 
 ```text
 # 1. Multi-step turn
-=== thread=demo-20261209T035925Z turn=1 model=google_genai:gemini-flash-latest status=ok tool_calls=2
+=== thread=demo-20261223T212647Z turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=2
 USER     ¿Cuántos días de vacaciones le corresponden este año a Lucía Fernández Ortega según la política vigente?
-REASON   Consulto la ficha de Lucía Fernández Ortega para conocer su antigüedad y datos laborales.
+REASON   Consulto la ficha de Lucía Fernández Ortega para conocer su fecha de alta y su antigüedad en la empresa.
 ACT      get_employee_record({"full_name": "Lucía Fernández Ortega"})
 OBSERVE  [get_employee_record] id: E-101 nombre: Lucía Fernández Ortega departamento: Ingeniería de Plataforma puesto: Ingeniera SRE con perfil de administración fecha_alta: 2016-03-14 antiguedad_anios: 10 ubicacion: Oficina central de Madrid, modalidad híbrida tipo_contrato: indefinido
-REASON   Consulto la política de vacaciones de la empresa para verificar los días correspondientes según su antigüedad.
-ACT      search_knowledge_base({"query": "días de vacaciones anuales política antigüedad"})
+REASON   Busco en la base de conocimiento la política de vacaciones según la antigüedad de la persona empleada.
+ACT      search_knowledge_base({"query": "vacaciones por antigüedad días laborables política Nimbus Logística"})
 OBSERVE  [search_knowledge_base] [1] source: politica_vacaciones.md | sección: (inicio) # Política de Vacaciones Esta política regula el disfrute del periodo anual de descanso retribuido en Nimbus Logística. Se aplica a toda la plantilla con contrato indefinido o temporal, en cualquiera de los centros de trabajo y también a quienes trabajan en remoto. El año de referencia es el año natural, del uno de enero al treinta y uno de d…
-ANSWER   A Lucía Fernández Ortega le corresponden **28 días laborables** de vacaciones este año. Según la ficha de la empleada, cuenta con 10 años de antigüedad en la empresa. De acuerdo con la **Política de Vacaciones** (`politica_vacaciones.md`), a partir del octavo año cumplido de antigüedad en adelante corresponden 28 jornadas anuales de descanso retribuido (contabilizadas en días laborables).
+ANSWER   A Lucía Fernández Ortega, con una antigüedad de 10 años en la empresa, le corresponden **28 jornadas** de vacaciones este año (al encontrarse en el tramo de octavo año cumplido en adelante). *Fuente: politica_vacaciones.md.*
 
 CHECK turn 1 tool calls: 2 (expected >= 2): PASS
 # 2. Memory turn (same thread_id)
-=== thread=demo-20261209T035925Z turn=2 model=google_genai:gemini-flash-latest status=ok tool_calls=1
+=== thread=demo-20261223T212647Z turn=2 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=2
 USER     ¿Y a Andrés Muñoz Peña?
-REASON   Consulto la ficha de Andrés Muñoz Peña para conocer su antigüedad y datos laborales.
+REASON   Consulto la ficha de Andrés Muñoz Peña para conocer su fecha de alta y su antigüedad.
 ACT      get_employee_record({"full_name": "Andrés Muñoz Peña"})
 OBSERVE  [get_employee_record] id: E-103 nombre: Andrés Muñoz Peña departamento: Finanzas puesto: Analista contable fecha_alta: 2021-02-01 antiguedad_anios: 5 ubicacion: Oficina de Valencia, modalidad híbrida tipo_contrato: indefinido
-ANSWER   A Andrés Muñoz Peña le corresponden **21 días laborables** de vacaciones este año. De acuerdo con su ficha, cuenta con 5 años de antigüedad. Según la **Política de Vacaciones** (`politica_vacaciones.md`), a partir del cuarto año cumplido y hasta el séptimo corresponden 21 jornadas laborables anuales.
+REASON   Busco en la base de conocimiento los detalles de la política de vacaciones en función de la antigüedad.
+ACT      search_knowledge_base({"query": "vacaciones por antigüedad días laborables política Nimbus Logística"})
+OBSERVE  [search_knowledge_base] [1] source: politica_vacaciones.md | sección: (inicio) # Política de Vacaciones Esta política regula el disfrute del periodo anual de descanso retribuido en Nimbus Logística. Se aplica a toda la plantilla con contrato indefinido o temporal, en cualquiera de los centros de trabajo y también a quienes trabajan en remoto. El año de referencia es el año natural, del uno de enero al treinta y uno de d…
+ANSWER   A Andrés Muñoz Peña, con una antigüedad de 5 años en la empresa (incorporado el 1 de febrero de 2021), le corresponden **21 jornadas** de vacaciones este año (al encontrarse en el tramo de entre el cuarto y el séptimo año cumplido). *Fuente: politica_vacaciones.md.*
 
-Restored 10 messages for thread demo-20261209T035925Z after reopening the DB
+Restored 12 messages for thread demo-20261223T212647Z after reopening the DB
 # 3. Restart check (reopened AsyncSqliteSaver)
-=== thread=demo-20261209T035925Z turn=3 model=google_genai:gemini-flash-latest status=ok tool_calls=0
+=== thread=demo-20261223T212647Z turn=3 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=0
 USER     Recuérdame: ¿por qué persona te pregunté al principio de esta conversación y cuántos días le correspondían?
-ANSWER   Al principio me preguntaste por **Lucía Fernández Ortega**, a quien le corresponden **28 días laborables** de vacaciones al año según la **Política de Vacaciones** (`politica_vacaciones.md`).
+ANSWER   Al principio de la conversación preguntaste por **Lucía Fernández Ortega**, y le corresponden **28 jornadas** de vacaciones este año.
 
 # 4. Failure path (unknown employee, new thread)
-=== thread=demo-20261209T035925Z-failure turn=1 model=google_genai:gemini-flash-latest status=ok tool_calls=1
+=== thread=demo-20261223T212647Z-failure turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=1
 USER     ¿Puede Ramiro Benítez teletrabajar tres días a la semana?
-REASON   Consulto la ficha de Ramiro Benítez para conocer su puesto, departamento y modalidad de trabajo actual.
+REASON   Consulto la ficha de Ramiro Benítez para conocer su ubicación y modalidad de trabajo actuales.
 ACT      get_employee_record({"full_name": "Ramiro Benítez"})
 OBSERVE  [get_employee_record] ERROR: no existe ninguna persona empleada llamada 'Ramiro Benítez' en el directorio. Pide al usuario el nombre completo y correcto.
-ANSWER   No he encontrado a ninguna persona registrada como «Ramiro Benítez» en el directorio de personal de Nimbus Logística. Por favor, indícame su nombre completo y apellidos correctos para poder consultar su ficha y revisar la política de teletrabajo aplicable.
+ANSWER   No he encontrado a ninguna persona llamada Ramiro Benítez en el directorio. ¿Podrías indicarme su nombre completo o si se escribe de otra manera?
 
 # 5. Ambiguity path (first name only, new thread)
-=== thread=demo-20261209T035925Z-ambiguity turn=1 model=google_genai:gemini-flash-latest status=ok tool_calls=1
+=== thread=demo-20261223T212647Z-ambiguity turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=1
 USER     ¿Puede Lucía teletrabajar?
-REASON   Consulto la ficha de Lucía para conocer su puesto, departamento y condiciones laborales.
+REASON   Consulto la ficha de Lucía para conocer su ubicación y modalidad de trabajo actual.
 ACT      get_employee_record({"full_name": "Lucía"})
 OBSERVE  [get_employee_record] ERROR: nombre ambiguo, 'Lucía' coincide con varias personas: Lucía Fernández Ortega; Lucía Martín Gómez. Pide al usuario que indique el nombre completo.
-ANSWER   El nombre «Lucía» es ambiguo ya que coincide con dos personas en la empresa: **Lucía Fernández Ortega** y **Lucía Martín Gómez**. Por favor, indícame el nombre completo de la persona sobre la que deseas consultar la política de teletrabajo.
+ANSWER   Para poder consultar su situación, ¿podrías indicarme el apellido completo de Lucía (por ejemplo, Lucía Fernández Ortega o Lucía Martín Gómez)?
 ```
 
 El turno 1 en la traza JSON (un registro por turno; las observaciones se recortan solo en este extracto):
 
 ```json
 {
-  "thread_id": "demo-20261209T035925Z",
+  "thread_id": "demo-20261223T212647Z",
   "turn_index": 1,
   "provider": "google_genai",
-  "model": "gemini-flash-latest",
+  "model": "gemini-flash-lite-latest",
   "user_input": "¿Cuántos días de vacaciones le corresponden este año a Lucía Fernández Ortega según la política vigente?",
   "steps": [
     {
@@ -300,10 +303,10 @@ El turno 1 en la traza JSON (un registro por turno; las observaciones se recorta
     },
     {
       "kind": "ai",
-      "content": "Consulto la ficha de Lucía Fernández Ortega para conocer su antigüedad y datos laborales.",
+      "content": "Consulto la ficha de Lucía Fernández Ortega para conocer su fecha de alta y su antigüedad en la empresa.",
       "tool_calls": [
         {
-          "id": "call_1178465209611369361",
+          "id": "call_5847593071553742213",
           "name": "get_employee_record",
           "args": {
             "full_name": "Lucía Fernández Ortega"
@@ -318,17 +321,17 @@ El turno 1 en la traza JSON (un registro por turno; las observaciones se recorta
       "content": "id: E-101\nnombre: Lucía Fernández Ortega\ndepartamento: Ingeniería de Plataforma\npuesto: Ingeniera SRE con perfil de administración\nfecha_alta: 2016-03-14\nantigu… (truncated in this excerpt)",
       "tool_calls": [],
       "tool_name": "get_employee_record",
-      "tool_call_id": "call_1178465209611369361"
+      "tool_call_id": "call_5847593071553742213"
     },
     {
       "kind": "ai",
-      "content": "Consulto la política de vacaciones de la empresa para verificar los días correspondientes según su antigüedad.",
+      "content": "Busco en la base de conocimiento la política de vacaciones según la antigüedad de la persona empleada.",
       "tool_calls": [
         {
-          "id": "call_4165935773580463037",
+          "id": "call_4147921595611723594",
           "name": "search_knowledge_base",
           "args": {
-            "query": "días de vacaciones anuales política antigüedad"
+            "query": "vacaciones por antigüedad días laborables política Nimbus Logística"
           }
         }
       ],
@@ -340,21 +343,21 @@ El turno 1 en la traza JSON (un registro por turno; las observaciones se recorta
       "content": "[1] source: politica_vacaciones.md | sección: (inicio)\n# Política de Vacaciones\n\nEsta política regula el disfrute del periodo anual de descanso retribuido en Ni… (truncated in this excerpt)",
       "tool_calls": [],
       "tool_name": "search_knowledge_base",
-      "tool_call_id": "call_4165935773580463037"
+      "tool_call_id": "call_4147921595611723594"
     },
     {
       "kind": "ai",
-      "content": "A Lucía Fernández Ortega le corresponden **28 días laborables** de vacaciones este año.\n\nSegún la ficha de la empleada, cuenta con 10 años de antigüedad en la empresa. De acuerdo con la **Política de Vacaciones** (`politica_vacaciones.md`), a partir del octavo año cumplido de antigüedad en adelante corresponden 28 jornadas anuales de descanso retribuido (contabilizadas en días laborables).",
+      "content": "A Lucía Fernández Ortega, con una antigüedad de 10 años en la empresa, le corresponden **28 jornadas** de vacaciones este año (al encontrarse en el tramo de octavo año cumplido en adelante).\n\n*Fuente: politica_vacaciones.md.*",
       "tool_calls": [],
       "tool_name": null,
       "tool_call_id": null
     }
   ],
-  "final_answer": "A Lucía Fernández Ortega le corresponden **28 días laborables** de vacaciones este año.\n\nSegún la ficha de la empleada, cuenta con 10 años de antigüedad en la empresa. De acuerdo con la **Política de Vacaciones** (`politica_vacaciones.md`), a partir del octavo año cumplido de antigüedad en adelante corresponden 28 jornadas anuales de descanso retribuido (contabilizadas en días laborables).",
+  "final_answer": "A Lucía Fernández Ortega, con una antigüedad de 10 años en la empresa, le corresponden **28 jornadas** de vacaciones este año (al encontrarse en el tramo de octavo año cumplido en adelante).\n\n*Fuente: politica_vacaciones.md.*",
   "tool_call_count": 2,
   "status": "ok",
-  "started_at": "2026-12-09T03:59:38+00:00",
-  "finished_at": "2026-12-09T04:04:46+00:00"
+  "started_at": "2026-12-23T21:26:58+00:00",
+  "finished_at": "2026-12-23T21:27:03+00:00"
 }
 ```
 
