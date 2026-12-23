@@ -1,0 +1,82 @@
+[
+  {
+    "employee_id": "E-101",
+    "full_name": "Lucía Fernández Ortega",
+    "department": "Ingeniería de Plataforma",
+    "role": "Ingeniera SRE con perfil de administración",
+    "hire_date": "2016-03-14",
+    "seniority_years": 10,
+    "work_location": "Oficina central de Madrid, modalidad híbrida",
+    "employment_type": "indefinido"
+  },
+  {
+    "employee_id": "E-102",
+    "full_name": "Lucía Martín Gómez",
+    "department": "Soporte",
+    "role": "Agente de Soporte Tier-1",
+    "hire_date": "2023-09-04",
+    "seniority_years": 3,
+    "work_location": "Oficina central de Madrid, presencial",
+    "employment_type": "indefinido"
+  },
+  {
+    "employee_id": "E-103",
+    "full_name": "Andrés Muñoz Peña",
+    "department": "Finanzas",
+    "role": "Analista contable",
+    "hire_date": "2021-02-01",
+    "seniority_years": 5,
+    "work_location": "Oficina de Valencia, modalidad híbrida",
+    "employment_type": "indefinido"
+  },
+  {
+    "employee_id": "E-104",
+    "full_name": "José Ramón Iglesias Prieto",
+    "department": "Soporte",
+    "role": "Técnico de Soporte Tier-2",
+    "hire_date": "2019-06-10",
+    "seniority_years": 7,
+    "work_location": "Oficina central de Madrid, modalidad híbrida",
+    "employment_type": "indefinido"
+  },
+  {
+    "employee_id": "E-105",
+    "full_name": "Begoña Sáenz Ibáñez",
+    "department": "Personas",
+    "role": "Responsable de Personas",
+    "hire_date": "2012-01-09",
+    "seniority_years": 14,
+    "work_location": "Oficina central de Madrid, modalidad híbrida",
+    "employment_type": "indefinido"
+  },
+  {
+    "employee_id": "E-106",
+    "full_name": "Íñigo Castro Núñez",
+    "department": "Almacén",
+    "role": "Operario de almacén",
+    "hire_date": "2024-04-15",
+    "seniority_years": 2,
+    "work_location": "Centro logístico de Zaragoza, presencial",
+    "employment_type": "indefinido"
+  },
+  {
+    "employee_id": "E-107",
+    "full_name": "Paula Domínguez Ruiz",
+    "department": "Ingeniería de Producto",
+    "role": "Desarrolladora backend (contratación temporal)",
+    "hire_date": "2025-10-01",
+    "seniority_years": 1,
+    "work_location": "Oficina de Valencia, modalidad híbrida",
+    "employment_type": "temporal, contrato hasta 2027-09-30"
+  },
+  {
+    "employee_id": "E-108",
+    "full_name": "Tomás Herrera Vidal",
+    "department": "Recepción",
+    "role": "Recepcionista",
+    "hire_date": "2022-05-23",
+    "seniority_years": 4,
+    "work_location": "Oficina central de Madrid, presencial",
+    "employment_type": "indefinido"
+  }
+]

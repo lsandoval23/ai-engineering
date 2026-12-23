@@ -1,0 +1,36 @@
+# Python 3.12 — exact versions pinned on 2026-12-08, resolved from the bounds of the
+# Module 5 spec (§5.4). The course notebook installs everything with -U and no pins.
+
+# Agent graph and persistence
+langgraph==1.3.0                    # >=1.2.25,<2; pulls langgraph-prebuilt 1.1.3 and langgraph-checkpoint 4.3.2
+langgraph-checkpoint-sqlite==3.1.3  # >=3.1.3,<4; AsyncSqliteSaver
+aiosqlite==0.22.1                   # pulled by langgraph-checkpoint-sqlite; pinned for reproducibility
+
+# LangChain core and the three chat providers (switching is a config change)
+langchain==1.5.3                    # >=1.5,<2; init_chat_model
+langchain-core==1.9.2               # >=1.8,<2
+langchain-google-genai==4.6.0       # >=4.5,<5; default provider
+langchain-openai==1.8.8             # >=1.8,<2; also OpenAIEmbeddings
+langchain-anthropic==1.9.0          # >=1.7,<2
+
+# Hybrid retrieval (Module 4 design, re-implemented in src/react_agent/retrieval/)
+langchain-classic==1.1.0            # >=1.0.8,<2; EnsembleRetriever (weighted RRF, id_key=)
+langchain-community==0.4.2          # >=0.4.2,<0.5; BM25Retriever (preprocess_func=)
+langchain-text-splitters==1.2.0     # >=1.1,<2; RecursiveCharacterTextSplitter.from_tiktoken_encoder
+langchain-pinecone==0.2.13          # >=0.2.13,<0.3; PineconeVectorStore
+langchain-huggingface==1.3.0        # >=1.2,<2; HuggingFaceEmbeddings (local provider)
+sentence-transformers==6.3.0        # local embeddings; pulls torch (~2.5 GB)
+# Must be the SDK named `pinecone` (Pinecone, ServerlessSpec). The legacy
+# `pinecone-client` package shadows it: uninstall that first.
+pinecone==7.3.0
+rank_bm25==0.2.2
+tiktoken==0.14.0
+
+# Config and validation
+pydantic==2.14.4                    # >=2.7,<3
+python-dotenv==1.2.4                # >=1,<2
+PyYAML==6.0.4
+
+# Testing (offline by default: integration tests are deselected)
+pytest==9.2.0                       # >=9,<10
+pytest-asyncio==1.5.0               # >=1.5,<2

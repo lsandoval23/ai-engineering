@@ -1,0 +1,81 @@
+# All tunable defaults of the ReAct agent and its hybrid knowledge base.
+# Nothing in src/ hardcodes these values: they are loaded and validated at startup by
+# src/react_agent/config.py (AppSettings). Secrets do NOT belong here: API keys go in
+# .env (see .env.example). LLM_PROVIDER, LLM_MODEL, KB_BACKEND, KB_INDEX_NAME,
+# KB_NAMESPACE and EMBEDDING_PROVIDER may also be set in .env; the environment wins.
+
+# --- Chat model -------------------------------------------------------------------
+# google_genai (default) | openai | anthropic. The model name per provider lives in
+# MODEL_REGISTRY in config.py; LLM_MODEL in .env overrides it.
+llm_provider: google_genai
+# Applied only to providers that accept sampling parameters (not current Anthropic models).
+temperature: 0.0
+# Fail fast instead of freezing: the client library retries "quota exceeded" (429) and
+# server errors silently. For Gemini this is the TOTAL number of attempts (its own default
+# is 6, which can hang for minutes); OpenAI and Anthropic count retries after the first.
+llm_max_retries: 2
+# Timeout of each attempt, not of the whole call.
+llm_timeout_seconds: 30.0
+
+# --- Agent loop -------------------------------------------------------------------
+# One super-step per node: agent, tools, agent, tools, agent = 5 steps for two tool
+# rounds. 10 allows about four tool rounds plus the answer. LangGraph's own default is
+# 10,007, so without this value a looping agent effectively never stops.
+recursion_limit: 10
+# Documentation only: the number of tool rounds recursion_limit leaves room for.
+max_tool_rounds_hint: 4
+# Every tool call is wrapped in asyncio.timeout(tool_timeout_seconds).
+tool_timeout_seconds: 20.0
+# The stored history is never cut; only the window sent to the model is trimmed.
+# It must hold one whole turn at the recursion limit (4 searches x 5 full snippets, about
+# 13,000 tokens): trimming inside a turn would drop the user's question.
+max_context_tokens: 16000
+# While a model or tool call is pending, log "still waiting" every this many seconds.
+wait_log_interval_seconds: 5.0
+
+# --- Paths (relative to the repository root) --------------------------------------
+checkpoint_db_path: checkpoints/agent.sqlite
+trace_dir: traces
+employee_directory_path: data/employees.json
+fake_kb_path: data/fake_knowledge_base.json
+docs_directory: data/docs
+
+# --- Knowledge-base tool ----------------------------------------------------------
+# hybrid = BM25 + Pinecone (graded demo); fake = JSON snippets (tests, offline runs).
+kb_backend: hybrid
+# Upper bound of the tool's max_results argument, and the RAGSystem top_k.
+kb_max_results: 5
+# Each snippet sent back to the model is cut to this many characters. Keep it above the
+# longest chunk (2,342 characters): the spec's 1200 cut 66 of the 77 chunks, hid answers in
+# their second half and made the agent repeat the search until the recursion limit.
+kb_snippet_chars: 2500
+
+# --- Pinecone index ---------------------------------------------------------------
+# Base name only. config.py appends the embedding provider, so the real index is
+# "react-agent-kb-local" or "react-agent-kb-openai". It is separate from any index
+# created for Pre-Entrega 4.
+index_name: react-agent-kb
+namespace: policies
+cloud: aws
+region: us-east-1
+metric: cosine
+index_ready_timeout_s: 120.0
+index_ready_poll_s: 1.0
+
+# --- Embeddings -------------------------------------------------------------------
+# "local"  -> intfloat/multilingual-e5-small, 384 dims, keyless   (default)
+# "openai" -> text-embedding-3-small,        1536 dims, needs OPENAI_API_KEY
+embedding_provider: local
+
+# --- Chunking (measured in cl100k tokens) -----------------------------------------
+token_encoding: cl100k_base
+chunk_size_tokens: 600
+chunk_overlap_tokens: 100
+
+# --- Ingest and retrieval ---------------------------------------------------------
+batch_size: 100
+# Candidates each retriever contributes to the fusion before it is cut to kb_max_results.
+candidates_per_retriever: 10
+# Weights of EnsembleRetriever's reciprocal-rank fusion. Raw scores are NEVER added.
+bm25_weight: 0.5
+vector_weight: 0.5

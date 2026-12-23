@@ -1,0 +1,30 @@
+# Secrets — never commit
+.env
+
+# Persisted agent memory (regenerable, may contain conversations)
+checkpoints/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+
+# Traces: only the curated example is committed
+traces/*
+!traces/example_trace.json
+!traces/example_trace.log
+
+# Environments
+.venv/
+venv/
+
+# Python artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db

@@ -1,0 +1,252 @@
+[
+  {
+    "thread_id": "demo-20261209T035925Z",
+    "turn_index": 1,
+    "provider": "google_genai",
+    "model": "gemini-flash-latest",
+    "user_input": "¿Cuántos días de vacaciones le corresponden este año a Lucía Fernández Ortega según la política vigente?",
+    "steps": [
+      {
+        "kind": "human",
+        "content": "¿Cuántos días de vacaciones le corresponden este año a Lucía Fernández Ortega según la política vigente?",
+        "tool_calls": [],
+        "tool_name": null,
+        "tool_call_id": null
+      },
+      {
+        "kind": "ai",
+        "content": "Consulto la ficha de Lucía Fernández Ortega para conocer su antigüedad y datos laborales.",
+        "tool_calls": [
+          {
+            "id": "call_1178465209611369361",
+            "name": "get_employee_record",
+            "args": {
+              "full_name": "Lucía Fernández Ortega"
+            }
+          }
+        ],
+        "tool_name": null,
+        "tool_call_id": null
+      },
+      {
+        "kind": "tool",
+        "content": "id: E-101\nnombre: Lucía Fernández Ortega\ndepartamento: Ingeniería de Plataforma\npuesto: Ingeniera SRE con perfil de administración\nfecha_alta: 2016-03-14\nantiguedad_anios: 10\nubicacion: Oficina central de Madrid, modalidad híbrida\ntipo_contrato: indefinido",
+        "tool_calls": [],
+        "tool_name": "get_employee_record",
+        "tool_call_id": "call_1178465209611369361"
+      },
+      {
+        "kind": "ai",
+        "content": "Consulto la política de vacaciones de la empresa para verificar los días correspondientes según su antigüedad.",
+        "tool_calls": [
+          {
+            "id": "call_4165935773580463037",
+            "name": "search_knowledge_base",
+            "args": {
+              "query": "días de vacaciones anuales política antigüedad"
+            }
+          }
+        ],
+        "tool_name": null,
+        "tool_call_id": null
+      },
+      {
+        "kind": "tool",
+        "content": "[1] source: politica_vacaciones.md | sección: (inicio)\n# Política de Vacaciones\n\nEsta política regula el disfrute del periodo anual de descanso retribuido en Nimbus\nLogística. Se aplica a toda la plantilla con contrato indefinido o temporal, en\ncualquiera de los centros de trabajo y también a quienes trabajan en remoto.\n\nEl año de referencia es el año natural, del uno de enero al treinta y uno de diciembre.\nQuien se incorpora a lo largo del año genera la parte proporcional a los meses\ntrabajados, redondeada al alza al medio día más próximo.\n\n## Días por antigüedad\n\nEl número de jornadas de descanso retribuido crece con la permanencia en la compañía,\nsegún la siguiente escala.\n\nDurante los tres primeros años completos corresponden **catorce jornadas** al año.\n\nA partir del cuarto año cumplido y hasta el séptimo, la cifra pasa a **veintiuna\njornadas** anuales.\n\nDesde el octavo año cumplido en adelante, corresponden **veintiocho jornadas** al año.\n\nLa antigüedad se computa a fecha uno de enero. Quien cumple el cuarto u octavo\naniversario a lo largo del año pasa al tramo superior en el ejercicio siguiente, no en\nel corriente. Las jornadas se cuentan siempre en días laborables: los fines de semana y\nlos festivos comprendidos dentro de un p…\n\n[2] source: politica_formacion_desarrollo.md | sección: Movilidad interna\n## Movilidad interna\n\nLas vacantes internas se publican durante diez días laborables antes de abrir la búsqueda\nexterna. Cualquier persona con más de un año de antigüedad puede presentarse sin informar\npreviamente a su responsable actual.\n\nQuien cambia de área conserva su antigüedad y sus condiciones, y pasa por un proceso de\nincorporación reducido en el nuevo equipo, con acompañante asignado y una semana de\nadaptación.\n\nEl área de origen no puede bloquear un cambio. Puede negociar el plazo del relevo, con un\nmáximo de dos meses, para ordenar el traspaso de responsabilidades.\n\nLas estancias temporales en otro equipo, de entre uno y tres meses, se acuerdan entre las\ndos áreas y no requieren vacante abierta. Son la forma más barata de averiguar si un\ncambio de área tiene sentido antes de comprometerse a él.\n\n[3] source: politica_vacaciones.md | sección: Permisos retribuidos distintos del periodo anual\n## Permisos retribuidos distintos del periodo anual\n\nEsta política cubre el descanso anual. Los permisos que siguen son adicionales, no\nrestan de la escala por antigüedad y se solicitan por la misma herramienta.\n\nPor fallecimiento de familiar de primer grado corresponden cuatro jornadas, ampliables\na seis cuando requiera desplazamiento fuera de la provincia. Por familiar de segundo\ngrado, dos jornadas, ampliables a cuatro con desplazamiento.\n\nPor hospitalización o intervención quirúrgica sin hospitalización que requiera reposo\ndomiciliario de un familiar hasta segundo grado, cinco jornadas, que pueden disfrutarse\nde forma discontinua mientras dure la situación.\n\nPor matrimonio o registro de pareja de hecho, quince jornadas naturales consecutivas,\nque pueden encadenarse con el periodo anual previa aprobación.\n\nPor traslado de domicilio habitual, una jornada, o dos cuando implique cambio de\nlocalidad.\n\nPor deberes inexcusables de carácter público y personal, incluidos los exámenes\noficiales y las citaciones judiciales, el tiempo indispensable, acreditado con el\njustificante correspondiente.\n\nPara asistencia a consulta médica propia o acompañamiento a familiar dependiente, el\ntiempo…",
+        "tool_calls": [],
+        "tool_name": "search_knowledge_base",
+        "tool_call_id": "call_4165935773580463037"
+      },
+      {
+        "kind": "ai",
+        "content": "A Lucía Fernández Ortega le corresponden **28 días laborables** de vacaciones este año.\n\nSegún la ficha de la empleada, cuenta con 10 años de antigüedad en la empresa. De acuerdo con la **Política de Vacaciones** (`politica_vacaciones.md`), a partir del octavo año cumplido de antigüedad en adelante corresponden 28 jornadas anuales de descanso retribuido (contabilizadas en días laborables).",
+        "tool_calls": [],
+        "tool_name": null,
+        "tool_call_id": null
+      }
+    ],
+    "final_answer": "A Lucía Fernández Ortega le corresponden **28 días laborables** de vacaciones este año.\n\nSegún la ficha de la empleada, cuenta con 10 años de antigüedad en la empresa. De acuerdo con la **Política de Vacaciones** (`politica_vacaciones.md`), a partir del octavo año cumplido de antigüedad en adelante corresponden 28 jornadas anuales de descanso retribuido (contabilizadas en días laborables).",
+    "tool_call_count": 2,
+    "status": "ok",
+    "started_at": "2026-12-09T03:59:38+00:00",
+    "finished_at": "2026-12-09T04:04:46+00:00"
+  },
+  {
+    "thread_id": "demo-20261209T035925Z",
+    "turn_index": 2,
+    "provider": "google_genai",
+    "model": "gemini-flash-latest",
+    "user_input": "¿Y a Andrés Muñoz Peña?",
+    "steps": [
+      {
+        "kind": "human",
+        "content": "¿Y a Andrés Muñoz Peña?",
+        "tool_calls": [],
+        "tool_name": null,
+        "tool_call_id": null
+      },
+      {
+        "kind": "ai",
+        "content": "Consulto la ficha de Andrés Muñoz Peña para conocer su antigüedad y datos laborales.",
+        "tool_calls": [
+          {
+            "id": "call_7951203274520865660",
+            "name": "get_employee_record",
+            "args": {
+              "full_name": "Andrés Muñoz Peña"
+            }
+          }
+        ],
+        "tool_name": null,
+        "tool_call_id": null
+      },
+      {
+        "kind": "tool",
+        "content": "id: E-103\nnombre: Andrés Muñoz Peña\ndepartamento: Finanzas\npuesto: Analista contable\nfecha_alta: 2021-02-01\nantiguedad_anios: 5\nubicacion: Oficina de Valencia, modalidad híbrida\ntipo_contrato: indefinido",
+        "tool_calls": [],
+        "tool_name": "get_employee_record",
+        "tool_call_id": "call_7951203274520865660"
+      },
+      {
+        "kind": "ai",
+        "content": "A Andrés Muñoz Peña le corresponden **21 días laborables** de vacaciones este año.\n\nDe acuerdo con su ficha, cuenta con 5 años de antigüedad. Según la **Política de Vacaciones** (`politica_vacaciones.md`), a partir del cuarto año cumplido y hasta el séptimo corresponden 21 jornadas laborables anuales.",
+        "tool_calls": [],
+        "tool_name": null,
+        "tool_call_id": null
+      }
+    ],
+    "final_answer": "A Andrés Muñoz Peña le corresponden **21 días laborables** de vacaciones este año.\n\nDe acuerdo con su ficha, cuenta con 5 años de antigüedad. Según la **Política de Vacaciones** (`politica_vacaciones.md`), a partir del cuarto año cumplido y hasta el séptimo corresponden 21 jornadas laborables anuales.",
+    "tool_call_count": 1,
+    "status": "ok",
+    "started_at": "2026-12-09T04:04:46+00:00",
+    "finished_at": "2026-12-09T04:06:49+00:00"
+  },
+  {
+    "thread_id": "demo-20261209T035925Z",
+    "turn_index": 3,
+    "provider": "google_genai",
+    "model": "gemini-flash-latest",
+    "user_input": "Recuérdame: ¿por qué persona te pregunté al principio de esta conversación y cuántos días le correspondían?",
+    "steps": [
+      {
+        "kind": "human",
+        "content": "Recuérdame: ¿por qué persona te pregunté al principio de esta conversación y cuántos días le correspondían?",
+        "tool_calls": [],
+        "tool_name": null,
+        "tool_call_id": null
+      },
+      {
+        "kind": "ai",
+        "content": "Al principio me preguntaste por **Lucía Fernández Ortega**, a quien le corresponden **28 días laborables** de vacaciones al año según la **Política de Vacaciones** (`politica_vacaciones.md`).",
+        "tool_calls": [],
+        "tool_name": null,
+        "tool_call_id": null
+      }
+    ],
+    "final_answer": "Al principio me preguntaste por **Lucía Fernández Ortega**, a quien le corresponden **28 días laborables** de vacaciones al año según la **Política de Vacaciones** (`politica_vacaciones.md`).",
+    "tool_call_count": 0,
+    "status": "ok",
+    "started_at": "2026-12-09T04:06:49+00:00",
+    "finished_at": "2026-12-09T04:07:33+00:00"
+  },
+  {
+    "thread_id": "demo-20261209T035925Z-failure",
+    "turn_index": 1,
+    "provider": "google_genai",
+    "model": "gemini-flash-latest",
+    "user_input": "¿Puede Ramiro Benítez teletrabajar tres días a la semana?",
+    "steps": [
+      {
+        "kind": "human",
+        "content": "¿Puede Ramiro Benítez teletrabajar tres días a la semana?",
+        "tool_calls": [],
+        "tool_name": null,
+        "tool_call_id": null
+      },
+      {
+        "kind": "ai",
+        "content": "Consulto la ficha de Ramiro Benítez para conocer su puesto, departamento y modalidad de trabajo actual.",
+        "tool_calls": [
+          {
+            "id": "call_17790209648991099163",
+            "name": "get_employee_record",
+            "args": {
+              "full_name": "Ramiro Benítez"
+            }
+          }
+        ],
+        "tool_name": null,
+        "tool_call_id": null
+      },
+      {
+        "kind": "tool",
+        "content": "ERROR: no existe ninguna persona empleada llamada 'Ramiro Benítez' en el directorio. Pide al usuario el nombre completo y correcto.",
+        "tool_calls": [],
+        "tool_name": "get_employee_record",
+        "tool_call_id": "call_17790209648991099163"
+      },
+      {
+        "kind": "ai",
+        "content": "No he encontrado a ninguna persona registrada como «Ramiro Benítez» en el directorio de personal de Nimbus Logística. \n\nPor favor, indícame su nombre completo y apellidos correctos para poder consultar su ficha y revisar la política de teletrabajo aplicable.",
+        "tool_calls": [],
+        "tool_name": null,
+        "tool_call_id": null
+      }
+    ],
+    "final_answer": "No he encontrado a ninguna persona registrada como «Ramiro Benítez» en el directorio de personal de Nimbus Logística. \n\nPor favor, indícame su nombre completo y apellidos correctos para poder consultar su ficha y revisar la política de teletrabajo aplicable.",
+    "tool_call_count": 1,
+    "status": "ok",
+    "started_at": "2026-12-09T04:07:33+00:00",
+    "finished_at": "2026-12-09T04:10:03+00:00"
+  },
+  {
+    "thread_id": "demo-20261209T035925Z-ambiguity",
+    "turn_index": 1,
+    "provider": "google_genai",
+    "model": "gemini-flash-latest",
+    "user_input": "¿Puede Lucía teletrabajar?",
+    "steps": [
+      {
+        "kind": "human",
+        "content": "¿Puede Lucía teletrabajar?",
+        "tool_calls": [],
+        "tool_name": null,
+        "tool_call_id": null
+      },
+      {
+        "kind": "ai",
+        "content": "Consulto la ficha de Lucía para conocer su puesto, departamento y condiciones laborales.",
+        "tool_calls": [
+          {
+            "id": "call_16159252736706220541",
+            "name": "get_employee_record",
+            "args": {
+              "full_name": "Lucía"
+            }
+          }
+        ],
+        "tool_name": null,
+        "tool_call_id": null
+      },
+      {
+        "kind": "tool",
+        "content": "ERROR: nombre ambiguo, 'Lucía' coincide con varias personas: Lucía Fernández Ortega; Lucía Martín Gómez. Pide al usuario que indique el nombre completo.",
+        "tool_calls": [],
+        "tool_name": "get_employee_record",
+        "tool_call_id": "call_16159252736706220541"
+      },
+      {
+        "kind": "ai",
+        "content": "El nombre «Lucía» es ambiguo ya que coincide con dos personas en la empresa: **Lucía Fernández Ortega** y **Lucía Martín Gómez**. \n\nPor favor, indícame el nombre completo de la persona sobre la que deseas consultar la política de teletrabajo.",
+        "tool_calls": [],
+        "tool_name": null,
+        "tool_call_id": null
+      }
+    ],
+    "final_answer": "El nombre «Lucía» es ambiguo ya que coincide con dos personas en la empresa: **Lucía Fernández Ortega** y **Lucía Martín Gómez**. \n\nPor favor, indícame el nombre completo de la persona sobre la que deseas consultar la política de teletrabajo.",
+    "tool_call_count": 1,
+    "status": "ok",
+    "started_at": "2026-12-09T04:10:03+00:00",
+    "finished_at": "2026-12-09T04:12:23+00:00"
+  }
+]
