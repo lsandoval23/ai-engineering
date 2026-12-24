@@ -11,14 +11,14 @@ from typing import Any
 
 from langchain_core.exceptions import ModelRateLimitError
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.errors import GraphRecursionError
 from langgraph.graph.state import CompiledStateGraph
 
 from react_agent.config import get_settings
-from react_agent.graph import build_graph
+from react_agent.graph import TOOLS_NODE, build_graph
 from react_agent.schemas import TurnTrace
 from react_agent.trace import serialize_turn
 
@@ -40,6 +40,7 @@ QUOTA_FALLBACK_ANSWER: str = (
 TIMEOUT_FALLBACK_ANSWER: str = (
     "El modelo no respondió a tiempo. Inténtalo de nuevo en unos minutos."
 )
+INTERRUPTED_TOOL_RESULT: str = "ERROR: la consulta se interrumpió antes de obtener el resultado."
 HTTP_TOO_MANY_REQUESTS: int = 429
 # Google's message names the exact limit and the retry delay; longer texts are cut in the log.
 PROVIDER_MESSAGE_CHARS: int = 700
@@ -61,6 +62,19 @@ def is_timeout_error(exc: BaseException) -> bool:
 def utc_now() -> str:
     """Current UTC time in ISO 8601."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def unanswered_tool_calls(messages: list[BaseMessage]) -> list[ToolMessage]:
+    """Placeholder results for the tool calls that an interrupted turn left without one."""
+    answered = {m.tool_call_id for m in messages if isinstance(m, ToolMessage)}
+    last_ai = next((m for m in reversed(messages) if isinstance(m, AIMessage)), None)
+    if last_ai is None:
+        return []
+    return [
+        ToolMessage(INTERRUPTED_TOOL_RESULT, tool_call_id=call["id"], name=call["name"], status="error")
+        for call in last_ai.tool_calls
+        if call["id"] not in answered
+    ]
 
 
 class ReActAgent:
@@ -140,9 +154,23 @@ class ReActAgent:
         await self._saver.adelete_thread(thread_id)
         logger.info("Deleted thread %r", thread_id)
 
+    async def _repair_interrupted_turn(self, thread_id: str) -> None:
+        """Answer pending tool calls, so the next question does not follow an open one.
+
+        Providers reject a conversation where a tool call has no result, which would make
+        every later turn of the thread fail.
+        """
+        placeholders = unanswered_tool_calls(await self.history(thread_id))
+        if placeholders:
+            logger.warning("Thread %r had %d unanswered tool calls from an interrupted turn",
+                           thread_id, len(placeholders))
+            await self.app.aupdate_state(self._config(thread_id), {"messages": placeholders},
+                                         as_node=TOOLS_NODE)
+
     async def run_turn(self, thread_id: str, user_input: str) -> TurnTrace:
         """Send one user message on a thread and return the trace of this turn only."""
         started_at = utc_now()
+        await self._repair_interrupted_turn(thread_id)
         previous = await self.history(thread_id)
         turn_index = sum(1 for message in previous if isinstance(message, HumanMessage)) + 1
         config: dict[str, Any] = {**self._config(thread_id), "recursion_limit": self.recursion_limit}
@@ -154,10 +182,13 @@ class ReActAgent:
             messages: list[BaseMessage] = result["messages"]
         except GraphRecursionError:
             # The checkpoint up to the last completed step is already saved.
-            logger.warning("Thread %r hit recursion_limit=%d", thread_id, self.recursion_limit)
-            status = "recursion_limit"
-            final_answer = RECURSION_FALLBACK_ANSWER
             messages = await self.history(thread_id)
+            last = messages[-1]
+            # LangGraph also raises when the answer lands exactly on the last allowed step.
+            if not (isinstance(last, AIMessage) and not last.tool_calls):
+                logger.warning("Thread %r hit recursion_limit=%d", thread_id, self.recursion_limit)
+                status = "recursion_limit"
+                final_answer = RECURSION_FALLBACK_ANSWER
         except Exception as exc:  # noqa: BLE001 - provider/network failure: record it in the trace
             status = "error"
             if is_quota_error(exc):

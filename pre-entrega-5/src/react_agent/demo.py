@@ -14,17 +14,23 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool
 
 from react_agent.agent import ReActAgent
-from react_agent.config import get_settings
+from react_agent.config import ConfigurationError, get_settings
 from react_agent.directory import EmployeeDirectory
 from react_agent.knowledge_base import build_knowledge_base
 from react_agent.llm import build_chat_model
 from react_agent.logging_config import configure_logging
+from react_agent.retrieval.index_setup import IndexConfigurationError, KnowledgeBaseNotReadyError
 from react_agent.schemas import TurnTrace
 from react_agent.tools import build_tools
 from react_agent.trace import format_log, write_traces
 
 # Explicit name: run with "python -m", __name__ is "__main__", outside the package logger.
 logger = logging.getLogger("react_agent.demo")
+
+# Setup mistakes the user can fix; the entry points print them without a traceback.
+STARTUP_ERRORS: tuple[type[Exception], ...] = (
+    ConfigurationError, IndexConfigurationError, KnowledgeBaseNotReadyError,
+)
 
 DEMO_THREAD_PREFIX: str = "demo-"
 
@@ -144,6 +150,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     configure_logging(quiet=args.quiet)
     try:
         asyncio.run(run_demo(keep_db=args.keep_db))
+    except STARTUP_ERRORS as exc:
+        sys.exit(f"Cannot start the agent: {exc}")
     except DemoAborted as exc:
         sys.exit(f"\nDemo stopped, no trace files written. {exc}")
 

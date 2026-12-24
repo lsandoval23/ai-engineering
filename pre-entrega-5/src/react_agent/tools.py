@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from datetime import date
+from typing import Callable
 
 from langchain_core.tools import BaseTool, tool
 
@@ -11,7 +13,7 @@ from react_agent.config import get_settings
 from react_agent.directory import EmployeeDirectory
 from react_agent.knowledge_base import KnowledgeBase
 from react_agent.logging_config import log_call
-from react_agent.schemas import EmployeeLookupInput, EmployeeRecord, SearchKnowledgeBaseInput
+from react_agent.schemas import EmployeeLookupInput, EmployeeRecord, build_search_input
 
 logger = logging.getLogger(__name__)
 
@@ -25,26 +27,39 @@ RECORD_LABELS: tuple[tuple[str, str], ...] = (
     ("department", "departamento"),
     ("role", "puesto"),
     ("hire_date", "fecha_alta"),
-    ("seniority_years", "antiguedad_anios"),
     ("work_location", "ubicacion"),
     ("employment_type", "tipo_contrato"),
 )
 
 
-def format_record(record: EmployeeRecord) -> str:
-    """Render a record as compact Spanish ``key: value`` lines for the model."""
+def format_record(record: EmployeeRecord, today: date) -> str:
+    """Render a record as compact Spanish ``key: value`` lines for the model.
+
+    Seniority is computed from the hire date and given twice, because the vacation policy
+    counts it on 1 January: whoever has an anniversary during the year changes tier only
+    in the following one.
+    """
     values = record.model_dump()
-    return "\n".join(f"{label}: {values[field]}" for field, label in RECORD_LABELS)
+    lines = [f"{label}: {values[field]}" for field, label in RECORD_LABELS]
+    january_first = date(today.year, 1, 1)
+    lines.append(f"antiguedad_anios_hoy: {record.seniority_on(today)}")
+    lines.append(f"antiguedad_anios_a_1_de_enero_de_{today.year}: {record.seniority_on(january_first)}")
+    return "\n".join(lines)
 
 
-def build_tools(kb: KnowledgeBase, directory: EmployeeDirectory) -> list[BaseTool]:
-    """Create the tools bound to this knowledge base and directory."""
+def build_tools(
+    kb: KnowledgeBase, directory: EmployeeDirectory, today: Callable[[], date] = date.today
+) -> list[BaseTool]:
+    """Create the tools bound to this knowledge base and directory.
+
+    ``today`` is the clock used to compute seniority; tests pass a fixed date.
+    """
     settings = get_settings()
     timeout_seconds = settings.tool_timeout_seconds
     log_interval = settings.wait_log_interval_seconds
     waiting_hint = f"tool timeout {timeout_seconds:.0f}s"
 
-    @tool(args_schema=SearchKnowledgeBaseInput)
+    @tool(args_schema=build_search_input(settings.kb_max_results))
     async def search_knowledge_base(query: str, max_results: int = 3) -> str:
         """Busca en la base de conocimiento interna de Nimbus Logística: políticas y
         procedimientos de la empresa (vacaciones y permisos, teletrabajo, gestión de
@@ -96,7 +111,11 @@ def build_tools(kb: KnowledgeBase, directory: EmployeeDirectory) -> list[BaseToo
     async def get_employee_record(full_name: str) -> str:
         """Consulta el directorio de Personas de Nimbus Logística y devuelve la ficha de
         una persona empleada: id, nombre, departamento, puesto, fecha de alta,
-        antigüedad en años, ubicación/modalidad de trabajo y tipo de contrato.
+        ubicación/modalidad de trabajo, tipo de contrato y antigüedad en años completos.
+
+        La antigüedad aparece dos veces: a día de hoy y a 1 de enero del año en curso.
+        Usa la fecha que indique la política: la de vacaciones se calcula SIEMPRE con la
+        antigüedad a 1 de enero.
 
         Úsala siempre que el usuario nombre a una persona empleada y la respuesta
         dependa de su antigüedad, ubicación, departamento, puesto o contrato, y llámala
@@ -130,6 +149,6 @@ def build_tools(kb: KnowledgeBase, directory: EmployeeDirectory) -> list[BaseToo
             names = "; ".join(record.full_name for record in result)
             return (f"ERROR: nombre ambiguo, '{full_name}' coincide con varias personas: {names}. "
                     "Pide al usuario que indique el nombre completo.")
-        return format_record(result)
+        return format_record(result, today())
 
     return [get_employee_record, search_knowledge_base]

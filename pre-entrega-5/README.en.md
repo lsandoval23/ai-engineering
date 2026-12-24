@@ -118,8 +118,9 @@ python -m react_agent.retrieval.ingest --dry-run   # chunking only, no Pinecone
 
 The index is the project's own, separate from any index created for Pre-Entrega 4. The
 provider suffix guarantees that two embedding models never share an index. Re-running
-`ingest` overwrites vectors instead of adding new ones (ids are `source::chunk_index`);
-`--reset` empties the namespace first.
+`ingest` overwrites vectors instead of adding new ones (ids are `source::chunk_index`) and
+deletes those whose chunk no longer exists; `--reset` empties the namespace first. The demo and
+the CLI never create the index: if it is missing or empty, they stop and name the step to run.
 
 ### The corpus and the retriever
 
@@ -139,7 +140,8 @@ contained in this repository**: it does not import, install or read Pre-Entrega 
 `employees.json` holds 8 fictional employees whose data joins with the policies: their
 seniority covers the 14/21/28-day vacation tiers, one is in Soporte Tier-1 (excluded from
 hybrid work), and the roles map to the access profiles. Two of them share a first name
-(Lucía), so a first-name-only question is ambiguous.
+(Lucía), so a first-name-only question is ambiguous. Seniority is computed from the hire date,
+both today and on 1 January, because the vacation policy counts it on 1 January.
 
 ## Configuration and providers
 
@@ -172,6 +174,8 @@ bare `gemini-*` name would otherwise resolve to Vertex AI.
   LangGraph restores the history from the checkpoint. A different `thread_id` starts empty.
 - **Restart:** closing the agent and reopening the same file recovers the conversation (the
   demo's step 3 and `tests/test_persistence.py` prove it).
+- **Interrupted turns:** if the process dies during a tool call, the next turn first answers that
+  pending call with an `ERROR` result, because providers reject a conversation that lacks it.
 - **Reset:** delete `checkpoints/`, or call `ReActAgent.delete_thread(thread_id)`. The demo
   uses a new `demo-<UTC timestamp>` thread on every run, so a stale thread never leaks into a
   trace.
@@ -218,7 +222,7 @@ dependencies, with Spanish docstrings (the model reads them to decide when to ca
 
 | Tool | Input (Pydantic) | Output | Expected errors (returned, never raised) |
 |---|---|---|---|
-| `get_employee_record` | `full_name: str` (3–120 chars) | `key: value` lines (id, department, role, seniority, location, contract) | `ERROR: nombre ambiguo …` with the candidates; `ERROR: no existe …` |
+| `get_employee_record` | `full_name: str` (3–120 chars) | `key: value` lines (id, department, role, location, contract, seniority today and on 1 January) | `ERROR: nombre ambiguo …` with the candidates; `ERROR: no existe …` |
 | `search_knowledge_base` | `query: str` (3–300), `max_results: int` (1–5, default 3) | numbered snippets with `source` and section | `ERROR: no se encontraron resultados`, timeout (`asyncio.timeout`, 20 s), retriever unavailable; an unexpected failure returns a generic error without the exception text |
 
 The system prompt tells the model to look up the employee first, write one short sentence
@@ -232,56 +236,56 @@ A real demo run with `gemini-flash-lite-latest` and the hybrid knowledge base, c
 
 ```text
 # 1. Multi-step turn
-=== thread=demo-20261223T212647Z turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=2
+=== thread=demo-20261224T003649Z turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=2
 USER     ¿Cuántos días de vacaciones le corresponden este año a Lucía Fernández Ortega según la política vigente?
-REASON   Consulto la ficha de Lucía Fernández Ortega para conocer su fecha de alta y su antigüedad en la empresa.
+REASON   Consulto la ficha de Lucía Fernández Ortega para conocer su antigüedad y datos relevantes para el cálculo de vacaciones.
 ACT      get_employee_record({"full_name": "Lucía Fernández Ortega"})
-OBSERVE  [get_employee_record] id: E-101 nombre: Lucía Fernández Ortega departamento: Ingeniería de Plataforma puesto: Ingeniera SRE con perfil de administración fecha_alta: 2016-03-14 antiguedad_anios: 10 ubicacion: Oficina central de Madrid, modalidad híbrida tipo_contrato: indefinido
-REASON   Busco en la base de conocimiento la política de vacaciones según la antigüedad de la persona empleada.
-ACT      search_knowledge_base({"query": "vacaciones por antigüedad días laborables política Nimbus Logística"})
+OBSERVE  [get_employee_record] id: E-101 nombre: Lucía Fernández Ortega departamento: Ingeniería de Plataforma puesto: Ingeniera SRE con perfil de administración fecha_alta: 2016-03-14 ubicacion: Oficina central de Madrid, modalidad híbrida tipo_contrato: indefinido antiguedad_anios_hoy: 10 antiguedad_anios_a_1_de_enero_de_2026: 9
+REASON   Busco en la base de conocimiento la política de vacaciones para conocer los días correspondientes según su antigüedad.
+ACT      search_knowledge_base({"query": "días de vacaciones por antigüedad política"})
 OBSERVE  [search_knowledge_base] [1] source: politica_vacaciones.md | sección: (inicio) # Política de Vacaciones Esta política regula el disfrute del periodo anual de descanso retribuido en Nimbus Logística. Se aplica a toda la plantilla con contrato indefinido o temporal, en cualquiera de los centros de trabajo y también a quienes trabajan en remoto. El año de referencia es el año natural, del uno de enero al treinta y uno de d…
-ANSWER   A Lucía Fernández Ortega, con una antigüedad de 10 años en la empresa, le corresponden **28 jornadas** de vacaciones este año (al encontrarse en el tramo de octavo año cumplido en adelante). *Fuente: politica_vacaciones.md.*
+ANSWER   Según la política de vacaciones (`politica_vacaciones.md`), a Lucía Fernández Ortega le corresponden **veintiocho jornadas** de vacaciones este año. Esto se debe a que su antigüedad a 1 de enero de 2026 es de 9 años (lo que supera el umbral del octavo año cumplido, establecido en veintiocho jornadas).
 
 CHECK turn 1 tool calls: 2 (expected >= 2): PASS
 # 2. Memory turn (same thread_id)
-=== thread=demo-20261223T212647Z turn=2 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=2
+=== thread=demo-20261224T003649Z turn=2 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=2
 USER     ¿Y a Andrés Muñoz Peña?
-REASON   Consulto la ficha de Andrés Muñoz Peña para conocer su fecha de alta y su antigüedad.
+REASON   Consulto la ficha de Andrés Muñoz Peña para conocer su antigüedad y datos relevantes para el cálculo de vacaciones.
 ACT      get_employee_record({"full_name": "Andrés Muñoz Peña"})
-OBSERVE  [get_employee_record] id: E-103 nombre: Andrés Muñoz Peña departamento: Finanzas puesto: Analista contable fecha_alta: 2021-02-01 antiguedad_anios: 5 ubicacion: Oficina de Valencia, modalidad híbrida tipo_contrato: indefinido
-REASON   Busco en la base de conocimiento los detalles de la política de vacaciones en función de la antigüedad.
-ACT      search_knowledge_base({"query": "vacaciones por antigüedad días laborables política Nimbus Logística"})
+OBSERVE  [get_employee_record] id: E-103 nombre: Andrés Muñoz Peña departamento: Finanzas puesto: Analista contable fecha_alta: 2021-02-01 ubicacion: Oficina de Valencia, modalidad híbrida tipo_contrato: indefinido antiguedad_anios_hoy: 5 antiguedad_anios_a_1_de_enero_de_2026: 4
+REASON   Busco en la base de conocimiento la política de vacaciones para verificar los días correspondientes según su antigüedad.
+ACT      search_knowledge_base({"query": "días de vacaciones por antigüedad política"})
 OBSERVE  [search_knowledge_base] [1] source: politica_vacaciones.md | sección: (inicio) # Política de Vacaciones Esta política regula el disfrute del periodo anual de descanso retribuido en Nimbus Logística. Se aplica a toda la plantilla con contrato indefinido o temporal, en cualquiera de los centros de trabajo y también a quienes trabajan en remoto. El año de referencia es el año natural, del uno de enero al treinta y uno de d…
-ANSWER   A Andrés Muñoz Peña, con una antigüedad de 5 años en la empresa (incorporado el 1 de febrero de 2021), le corresponden **21 jornadas** de vacaciones este año (al encontrarse en el tramo de entre el cuarto y el séptimo año cumplido). *Fuente: politica_vacaciones.md.*
+ANSWER   Según la política de vacaciones (`politica_vacaciones.md`), a Andrés Muñoz Peña le corresponden **veintiuna jornadas** de vacaciones este año. Su antigüedad a 1 de enero de 2026 es de 4 años, por lo que se encuentra en el tramo a partir del cuarto año cumplido y hasta el séptimo (veintiuna jornadas anuales).
 
-Restored 12 messages for thread demo-20261223T212647Z after reopening the DB
+Restored 12 messages for thread demo-20261224T003649Z after reopening the DB
 # 3. Restart check (reopened AsyncSqliteSaver)
-=== thread=demo-20261223T212647Z turn=3 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=0
+=== thread=demo-20261224T003649Z turn=3 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=0
 USER     Recuérdame: ¿por qué persona te pregunté al principio de esta conversación y cuántos días le correspondían?
-ANSWER   Al principio de la conversación preguntaste por **Lucía Fernández Ortega**, y le corresponden **28 jornadas** de vacaciones este año.
+ANSWER   La primera persona por la que preguntaste fue **Lucía Fernández Ortega**, y le corresponden **veintiocho jornadas** de vacaciones este año.
 
 # 4. Failure path (unknown employee, new thread)
-=== thread=demo-20261223T212647Z-failure turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=1
+=== thread=demo-20261224T003649Z-failure turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=1
 USER     ¿Puede Ramiro Benítez teletrabajar tres días a la semana?
 REASON   Consulto la ficha de Ramiro Benítez para conocer su ubicación y modalidad de trabajo actuales.
 ACT      get_employee_record({"full_name": "Ramiro Benítez"})
 OBSERVE  [get_employee_record] ERROR: no existe ninguna persona empleada llamada 'Ramiro Benítez' en el directorio. Pide al usuario el nombre completo y correcto.
-ANSWER   No he encontrado a ninguna persona llamada Ramiro Benítez en el directorio. ¿Podrías indicarme su nombre completo o si se escribe de otra manera?
+ANSWER   No he encontrado a ninguna persona empleada llamada "Ramiro Benítez" en el directorio. ¿Podrías indicarme su nombre completo y correcto para que pueda comprobar su situación y la política de teletrabajo?
 
 # 5. Ambiguity path (first name only, new thread)
-=== thread=demo-20261223T212647Z-ambiguity turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=1
+=== thread=demo-20261224T003649Z-ambiguity turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=1
 USER     ¿Puede Lucía teletrabajar?
-REASON   Consulto la ficha de Lucía para conocer su ubicación y modalidad de trabajo actual.
+REASON   Consulto la ficha de Lucía para conocer su departamento, puesto y modalidad de trabajo.
 ACT      get_employee_record({"full_name": "Lucía"})
 OBSERVE  [get_employee_record] ERROR: nombre ambiguo, 'Lucía' coincide con varias personas: Lucía Fernández Ortega; Lucía Martín Gómez. Pide al usuario que indique el nombre completo.
-ANSWER   Para poder consultar su situación, ¿podrías indicarme el apellido completo de Lucía (por ejemplo, Lucía Fernández Ortega o Lucía Martín Gómez)?
+ANSWER   Hay varias personas llamadas Lucía en la empresa (Lucía Fernández Ortega y Lucía Martín Gómez). ¿Podrías indicarme el nombre completo de cuál de ellas deseas consultar?
 ```
 
 Turn 1 in the JSON trace (one record per turn; observations truncated here only):
 
 ```json
 {
-  "thread_id": "demo-20261223T212647Z",
+  "thread_id": "demo-20261224T003649Z",
   "turn_index": 1,
   "provider": "google_genai",
   "model": "gemini-flash-lite-latest",
@@ -296,10 +300,10 @@ Turn 1 in the JSON trace (one record per turn; observations truncated here only)
     },
     {
       "kind": "ai",
-      "content": "Consulto la ficha de Lucía Fernández Ortega para conocer su fecha de alta y su antigüedad en la empresa.",
+      "content": "Consulto la ficha de Lucía Fernández Ortega para conocer su antigüedad y datos relevantes para el cálculo de vacaciones.",
       "tool_calls": [
         {
-          "id": "call_5847593071553742213",
+          "id": "call_10210184546734452691",
           "name": "get_employee_record",
           "args": {
             "full_name": "Lucía Fernández Ortega"
@@ -311,20 +315,20 @@ Turn 1 in the JSON trace (one record per turn; observations truncated here only)
     },
     {
       "kind": "tool",
-      "content": "id: E-101\nnombre: Lucía Fernández Ortega\ndepartamento: Ingeniería de Plataforma\npuesto: Ingeniera SRE con perfil de administración\nfecha_alta: 2016-03-14\nantigu… (truncated in this excerpt)",
+      "content": "id: E-101\nnombre: Lucía Fernández Ortega\ndepartamento: Ingeniería de Plataforma\npuesto: Ingeniera SRE con perfil de administración\nfecha_alta: 2016-03-14\nubicac… (truncated in this excerpt)",
       "tool_calls": [],
       "tool_name": "get_employee_record",
-      "tool_call_id": "call_5847593071553742213"
+      "tool_call_id": "call_10210184546734452691"
     },
     {
       "kind": "ai",
-      "content": "Busco en la base de conocimiento la política de vacaciones según la antigüedad de la persona empleada.",
+      "content": "Busco en la base de conocimiento la política de vacaciones para conocer los días correspondientes según su antigüedad.",
       "tool_calls": [
         {
-          "id": "call_4147921595611723594",
+          "id": "call_9280884865710525800",
           "name": "search_knowledge_base",
           "args": {
-            "query": "vacaciones por antigüedad días laborables política Nimbus Logística"
+            "query": "días de vacaciones por antigüedad política"
           }
         }
       ],
@@ -336,21 +340,21 @@ Turn 1 in the JSON trace (one record per turn; observations truncated here only)
       "content": "[1] source: politica_vacaciones.md | sección: (inicio)\n# Política de Vacaciones\n\nEsta política regula el disfrute del periodo anual de descanso retribuido en Ni… (truncated in this excerpt)",
       "tool_calls": [],
       "tool_name": "search_knowledge_base",
-      "tool_call_id": "call_4147921595611723594"
+      "tool_call_id": "call_9280884865710525800"
     },
     {
       "kind": "ai",
-      "content": "A Lucía Fernández Ortega, con una antigüedad de 10 años en la empresa, le corresponden **28 jornadas** de vacaciones este año (al encontrarse en el tramo de octavo año cumplido en adelante).\n\n*Fuente: politica_vacaciones.md.*",
+      "content": "Según la política de vacaciones (`politica_vacaciones.md`), a Lucía Fernández Ortega le corresponden **veintiocho jornadas** de vacaciones este año. \n\nEsto se debe a que su antigüedad a 1 de enero de 2026 es de 9 años (lo que supera el umbral del octavo año cumplido, establecido en veintiocho jornadas).",
       "tool_calls": [],
       "tool_name": null,
       "tool_call_id": null
     }
   ],
-  "final_answer": "A Lucía Fernández Ortega, con una antigüedad de 10 años en la empresa, le corresponden **28 jornadas** de vacaciones este año (al encontrarse en el tramo de octavo año cumplido en adelante).\n\n*Fuente: politica_vacaciones.md.*",
+  "final_answer": "Según la política de vacaciones (`politica_vacaciones.md`), a Lucía Fernández Ortega le corresponden **veintiocho jornadas** de vacaciones este año. \n\nEsto se debe a que su antigüedad a 1 de enero de 2026 es de 9 años (lo que supera el umbral del octavo año cumplido, establecido en veintiocho jornadas).",
   "tool_call_count": 2,
   "status": "ok",
-  "started_at": "2026-12-23T21:26:58+00:00",
-  "finished_at": "2026-12-23T21:27:03+00:00"
+  "started_at": "2026-12-24T00:37:02+00:00",
+  "finished_at": "2026-12-24T00:37:06+00:00"
 }
 ```
 
@@ -360,7 +364,7 @@ Turn 1 in the JSON trace (one record per turn; observations truncated here only)
 python -m react_agent.demo               # 5 scenarios → traces/demo_<timestamp>.{json,log}
 python -m react_agent.cli --thread demo  # interactive chat; --history prints the restored conversation
 python -m react_agent.cli --new          # new thread with a random UUID
-pytest                                   # 102 offline tests: no key, no network, no Pinecone
+pytest                                   # 122 offline tests: no key, no network, no Pinecone
 pytest -m integration                    # with keys in .env and the index ingested
 ```
 

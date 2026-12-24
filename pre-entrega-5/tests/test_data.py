@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 
 from react_agent.config import get_settings
 from react_agent.schemas import EmployeeRecord
@@ -36,7 +37,7 @@ def test_failure_demo_name_is_absent(directory):
 
 def test_seniority_covers_every_vacation_tier(directory):
     """14 days (< 4 years), 21 (4-7) and 28 (8+): the join with politica_vacaciones.md."""
-    years = [record.seniority_years for record in _employees(directory)]
+    years = [record.seniority_on(date(2026, 1, 1)) for record in _employees(directory)]
     assert any(y < 4 for y in years) and any(4 <= y < 8 for y in years) and any(y >= 8 for y in years)
 
 

@@ -5,11 +5,9 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, create_model
 
-# Upper bound of SearchKnowledgeBaseInput.max_results. It must equal config.yaml's
-# kb_max_results; test_config asserts it, so the schema can stay a static class.
-KB_MAX_RESULTS: int = 5
+DEFAULT_MAX_RESULTS: int = 3
 NAME_MIN_LENGTH: int = 3
 NAME_MAX_LENGTH: int = 120
 QUERY_MIN_LENGTH: int = 3
@@ -21,7 +19,10 @@ StepKind = Literal["human", "ai", "tool"]
 
 # --- Tool inputs: the Field descriptions are part of the tool contract the LLM reads ---
 class SearchKnowledgeBaseInput(BaseModel):
-    """Arguments of the search_knowledge_base tool."""
+    """Arguments of the search_knowledge_base tool, without the configured upper bound.
+
+    The tool uses ``build_search_input``, which adds the ``kb_max_results`` limit.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
@@ -35,11 +36,23 @@ class SearchKnowledgeBaseInput(BaseModel):
             "'acceso a producción bastion-nl')."
         ),
     )
-    max_results: int = Field(
-        default=3,
-        ge=1,
-        le=KB_MAX_RESULTS,
-        description=f"Número máximo de fragmentos a devolver, entre 1 y {KB_MAX_RESULTS}.",
+    max_results: int = Field(default=DEFAULT_MAX_RESULTS, ge=1)
+
+
+def build_search_input(limit: int) -> type[SearchKnowledgeBaseInput]:
+    """The tool's input schema with ``max_results`` bounded by the configured limit."""
+    return create_model(
+        "SearchKnowledgeBaseInput",
+        __base__=SearchKnowledgeBaseInput,
+        max_results=(
+            int,
+            Field(
+                default=min(DEFAULT_MAX_RESULTS, limit),
+                ge=1,
+                le=limit,
+                description=f"Número máximo de fragmentos a devolver, entre 1 y {limit}.",
+            ),
+        ),
     )
 
 
@@ -70,9 +83,13 @@ class EmployeeRecord(BaseModel):
     department: str = Field(min_length=1)
     role: str = Field(min_length=1)
     hire_date: date
-    seniority_years: int = Field(ge=0)
     work_location: str = Field(min_length=1)
     employment_type: str = Field(min_length=1)
+
+    def seniority_on(self, day: date) -> int:
+        """Completed years of service on ``day`` (0 before the first anniversary)."""
+        before_anniversary = (day.month, day.day) < (self.hire_date.month, self.hire_date.day)
+        return max(0, day.year - self.hire_date.year - before_anniversary)
 
 
 class KnowledgeSnippet(BaseModel):

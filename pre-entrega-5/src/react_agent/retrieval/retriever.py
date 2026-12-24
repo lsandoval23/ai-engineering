@@ -48,11 +48,11 @@ def build_vector_retriever(k: int | None = None, index: Any | None = None) -> Ba
     from langchain_pinecone import PineconeVectorStore
 
     from react_agent.retrieval.embeddings import build_embeddings
-    from react_agent.retrieval.index_setup import ensure_index
+    from react_agent.retrieval.index_setup import open_populated_index
 
     settings = get_settings()
     store = PineconeVectorStore(
-        index=index if index is not None else ensure_index(),
+        index=index if index is not None else open_populated_index(),
         embedding=build_embeddings(),
         namespace=settings.namespace,
     )

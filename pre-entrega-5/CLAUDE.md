@@ -33,7 +33,9 @@
 ## Retrieval rules
 - One chunking function feeds both Pinecone ingest and the BM25 retriever.
 - Chunk metadata is built only through `ChunkMetadata` and always includes the full chunk `text`.
-- Vector ids are deterministic (`source::chunk_index`); re-running ingest must not add vectors.
+- Vector ids are deterministic (`source::chunk_index`); re-running ingest must not add vectors,
+  and it deletes the vectors whose chunk no longer exists.
+- Only `index_setup` and `ingest` may create the index; queries use `open_populated_index()`, which fails if it is empty.
 - Upserts are batched (`batch_size`) and always target the namespace of the resolved index; the index dimension and
   metric come from the selected embedding provider, and `ensure_index()` fails fast on a mismatch.
 - Hybrid fusion is `EnsembleRetriever` (weighted RRF). Never add raw BM25 and vector scores.
@@ -45,6 +47,7 @@
 - Tools return `ERROR: ...` strings for expected failures (not found, ambiguous, empty, timeout); they never raise for those.
 - Tools receive their dependencies by closure; no clients or connections in the graph state.
 - Every invocation passes `thread_id` and `recursion_limit` from the settings; `GraphRecursionError` is caught.
+- A stored tool call must always have its `ToolMessage`: `run_turn` repairs interrupted turns before adding a question.
 - The system prompt is prepended at call time and never stored in the state; history is trimmed before each model call.
 - Persistence is `AsyncSqliteSaver` on `checkpoint_db_path`; demos use a fresh thread id per run.
 - `init_chat_model` is always called with an explicit `model_provider`.

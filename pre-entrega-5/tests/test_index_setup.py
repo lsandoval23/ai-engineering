@@ -7,8 +7,10 @@ import pytest
 from react_agent.config import get_settings
 from react_agent.retrieval.index_setup import (
     IndexConfigurationError,
+    KnowledgeBaseNotReadyError,
     ensure_index,
     list_index_names,
+    open_populated_index,
     verify_index_configuration,
     wait_until_ready,
 )
@@ -111,3 +113,37 @@ def test_list_index_names_supports_the_plain_dict_shape(custom_config_file):
     custom_config_file()
     pc = FakePinecone({"a": {}, "b": {}}, names_via_method=False)
     assert sorted(list_index_names(pc)) == ["a", "b"]
+
+
+def test_an_existing_index_that_is_still_initialising_is_waited_for(custom_config_file):
+    custom_config_file(index_ready_poll_s=0.001)
+    name = get_settings().resolved_index_name
+    pc = FakePinecone({name: {"dimension": 384, "metric": "cosine"}}, ready_after=4)
+
+    ensure_index(pc)
+
+    assert pc.describe_calls > 4
+
+
+def test_querying_a_missing_index_fails_and_does_not_create_it(custom_config_file):
+    custom_config_file()
+    pc = FakePinecone()
+    with pytest.raises(KnowledgeBaseNotReadyError, match="does not exist"):
+        open_populated_index(pc)
+    assert pc.created == []
+
+
+@pytest.mark.parametrize("vectors", [{}, {"other": {"a::0"}}])
+def test_querying_an_empty_namespace_fails_and_names_the_ingest_step(custom_config_file, vectors):
+    custom_config_file()
+    name = get_settings().resolved_index_name
+    pc = FakePinecone({name: {"dimension": 384, "metric": "cosine"}}, vectors=vectors)
+    with pytest.raises(KnowledgeBaseNotReadyError, match="react_agent.retrieval.ingest"):
+        open_populated_index(pc)
+
+
+def test_querying_a_populated_namespace_returns_the_index(custom_config_file):
+    custom_config_file()
+    name = get_settings().resolved_index_name
+    pc = FakePinecone({name: {"dimension": 384, "metric": "cosine"}}, vectors={"policies": {"a::0"}})
+    assert open_populated_index(pc).name == name

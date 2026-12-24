@@ -19,6 +19,10 @@ class IndexConfigurationError(RuntimeError):
     """
 
 
+class KnowledgeBaseNotReadyError(RuntimeError):
+    """The index does not exist or its namespace is empty: the setup steps were skipped."""
+
+
 def build_client(api_key: str | None = None) -> Any:
     """The Pinecone client, with the key from .env unless one is passed explicitly."""
     from pinecone import Pinecone
@@ -107,6 +111,8 @@ def ensure_index(pc: Any | None = None) -> Any:
     if name in list_index_names(client):
         logger.info("Index %r already exists; not re-creating it", name)
         verify_index_configuration(client, name)
+        # It may still be initialising after an interrupted first run.
+        wait_until_ready(client, name)
     else:
         logger.info(
             "Creating serverless index %r (dimension=%d, metric=%s, %s/%s)",
@@ -121,6 +127,41 @@ def ensure_index(pc: Any | None = None) -> Any:
         wait_until_ready(client, name)
 
     return client.Index(name)
+
+
+def namespace_vector_count(index: Any, namespace: str) -> int:
+    """Vectors stored in a namespace; 0 when it does not exist (eventually consistent)."""
+    stats = index.describe_index_stats()
+    namespaces = stats["namespaces"] if isinstance(stats, dict) else stats.namespaces
+    entry = namespaces.get(namespace)
+    if entry is None:
+        return 0
+    return entry["vector_count"] if isinstance(entry, dict) else entry.vector_count
+
+
+def open_populated_index(pc: Any | None = None) -> Any:
+    """Return the index for querying, or fail when index_setup or ingest was skipped.
+
+    Unlike ``ensure_index`` it never creates anything: an empty index would silently
+    leave the hybrid retriever running on keyword search alone.
+    """
+    settings = get_settings()
+    client = pc if pc is not None else build_client()
+    name = settings.resolved_index_name
+    steps = ("run 'python -m react_agent.retrieval.index_setup' and "
+             "'python -m react_agent.retrieval.ingest' first")
+
+    if name not in list_index_names(client):
+        raise KnowledgeBaseNotReadyError(f"Pinecone index {name!r} does not exist; {steps}")
+    verify_index_configuration(client, name)
+    wait_until_ready(client, name)
+    index = client.Index(name)
+    count = namespace_vector_count(index, settings.namespace)
+    if count == 0:
+        raise KnowledgeBaseNotReadyError(
+            f"namespace {settings.namespace!r} of index {name!r} is empty; {steps}")
+    logger.info("Namespace %r holds %d vectors", settings.namespace, count)
+    return index
 
 
 def main() -> None:

@@ -13,7 +13,7 @@ from react_agent.config import (
     get_settings,
 )
 from react_agent.llm import build_chat_model
-from react_agent.schemas import KB_MAX_RESULTS
+from react_agent.tools import build_tools
 
 
 def test_registry_has_the_three_providers():
@@ -114,10 +114,15 @@ def test_paths_resolve_against_the_repository_root(custom_config_file):
     assert settings.docs_path.is_dir()
 
 
-def test_tool_schema_bound_matches_the_configured_kb_max_results():
-    """config.yaml and the static schema bound must agree; this catches drift."""
-    get_settings.cache_clear()
-    assert get_settings().kb_max_results == KB_MAX_RESULTS
+@pytest.mark.parametrize(("limit", "default"), [(8, 3), (2, 2)])
+def test_the_search_schema_takes_its_bound_from_the_configuration(custom_config_file, limit, default):
+    custom_config_file(kb_max_results=limit)
+    schema = next(t for t in build_tools(None, None) if t.name == "search_knowledge_base").args_schema
+
+    assert schema.model_validate({"query": "vacaciones"}).max_results == default
+    assert schema.model_validate({"query": "vacaciones", "max_results": limit}).max_results == limit
+    with pytest.raises(ValidationError):
+        schema.model_validate({"query": "vacaciones", "max_results": limit + 1})
 
 
 def test_recursion_limit_is_configured(custom_config_file):

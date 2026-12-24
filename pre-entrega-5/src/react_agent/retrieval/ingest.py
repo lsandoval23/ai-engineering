@@ -6,10 +6,11 @@ import argparse
 import hashlib
 import logging
 import re
+import time
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Sequence
+from typing import Any, Sequence
 
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -278,20 +279,59 @@ def upsert_chunks(chunks: Sequence[Document], index: object) -> int:
     return total
 
 
-def ingest(reset: bool = False, index: object | None = None) -> int:
-    """Full pipeline: load, clean, chunk, embed, upsert. Returns the number of chunks."""
+def reset_namespace(index: Any, namespace: str) -> None:
+    """Delete every vector of the namespace; a namespace that does not exist is already empty."""
+    from pinecone.exceptions import NotFoundException
+
+    logger.warning("Deleting every vector in namespace %r before ingesting", namespace)
+    try:
+        index.delete(delete_all=True, namespace=namespace)
+    except NotFoundException:
+        logger.info("Namespace %r does not exist yet; nothing to delete", namespace)
+
+
+def delete_stale_vectors(index: Any, chunks: Sequence[Document], namespace: str) -> int:
+    """Delete the vectors whose chunk no longer exists, so removed text stops being cited."""
+    current = {chunk.metadata["chunk_id"] for chunk in chunks}
+    stored = {str(getattr(item, "id", item)) for page in index.list(namespace=namespace) for item in page}
+    stale = sorted(stored - current)
+    batch_size = get_settings().batch_size
+    for start in range(0, len(stale), batch_size):
+        index.delete(ids=stale[start : start + batch_size], namespace=namespace)
+    if stale:
+        logger.info("Deleted %d stale vectors from namespace %r", len(stale), namespace)
+    return len(stale)
+
+
+def wait_until_queryable(index: Any, namespace: str) -> None:
+    """Wait until the namespace reports vectors: Pinecone's counts lag behind the upsert."""
+    from react_agent.retrieval.index_setup import namespace_vector_count
+
+    settings = get_settings()
+    deadline = time.monotonic() + settings.index_ready_timeout_s
+    while namespace_vector_count(index, namespace) == 0:
+        if time.monotonic() >= deadline:
+            logger.warning("Namespace %r still reports no vectors; wait before querying it", namespace)
+            return
+        time.sleep(settings.index_ready_poll_s)
+
+
+def ingest(reset: bool = False, index: Any | None = None) -> int:
+    """Full pipeline: load, clean, chunk, embed, upsert, prune. Returns the number of chunks."""
     from react_agent.retrieval.index_setup import ensure_index
 
     settings = get_settings()
     target = index if index is not None else ensure_index()
 
     if reset:
-        logger.warning("Deleting every vector in namespace %r before ingesting", settings.namespace)
-        target.delete(delete_all=True, namespace=settings.namespace)
+        reset_namespace(target, settings.namespace)
 
     chunks = load_chunks()
     report_oversized(chunks)
-    return upsert_chunks(chunks, target)
+    total = upsert_chunks(chunks, target)
+    delete_stale_vectors(target, chunks, settings.namespace)
+    wait_until_queryable(target, settings.namespace)
+    return total
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:

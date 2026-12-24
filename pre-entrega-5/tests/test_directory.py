@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from react_agent.schemas import EmployeeRecord
 
 
@@ -31,3 +33,10 @@ def test_partial_name_matching_one_person_returns_that_record(directory):
 
 def test_unknown_name_returns_none(directory):
     assert directory.lookup("Ramiro Benítez") is None
+
+
+def test_seniority_counts_completed_years(directory):
+    record = directory.lookup("Tomás Herrera Vidal")  # hired on 2022-05-23
+    assert record.seniority_on(date(2026, 5, 22)) == 3
+    assert record.seniority_on(date(2026, 5, 23)) == 4
+    assert record.seniority_on(date(2022, 1, 1)) == 0

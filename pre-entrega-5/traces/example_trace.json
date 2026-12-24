@@ -1,6 +1,6 @@
 [
   {
-    "thread_id": "demo-20261223T212647Z",
+    "thread_id": "demo-20261224T003649Z",
     "turn_index": 1,
     "provider": "google_genai",
     "model": "gemini-flash-lite-latest",
@@ -15,10 +15,10 @@
       },
       {
         "kind": "ai",
-        "content": "Consulto la ficha de Lucía Fernández Ortega para conocer su fecha de alta y su antigüedad en la empresa.",
+        "content": "Consulto la ficha de Lucía Fernández Ortega para conocer su antigüedad y datos relevantes para el cálculo de vacaciones.",
         "tool_calls": [
           {
-            "id": "call_5847593071553742213",
+            "id": "call_10210184546734452691",
             "name": "get_employee_record",
             "args": {
               "full_name": "Lucía Fernández Ortega"
@@ -30,20 +30,20 @@
       },
       {
         "kind": "tool",
-        "content": "id: E-101\nnombre: Lucía Fernández Ortega\ndepartamento: Ingeniería de Plataforma\npuesto: Ingeniera SRE con perfil de administración\nfecha_alta: 2016-03-14\nantiguedad_anios: 10\nubicacion: Oficina central de Madrid, modalidad híbrida\ntipo_contrato: indefinido",
+        "content": "id: E-101\nnombre: Lucía Fernández Ortega\ndepartamento: Ingeniería de Plataforma\npuesto: Ingeniera SRE con perfil de administración\nfecha_alta: 2016-03-14\nubicacion: Oficina central de Madrid, modalidad híbrida\ntipo_contrato: indefinido\nantiguedad_anios_hoy: 10\nantiguedad_anios_a_1_de_enero_de_2026: 9",
         "tool_calls": [],
         "tool_name": "get_employee_record",
-        "tool_call_id": "call_5847593071553742213"
+        "tool_call_id": "call_10210184546734452691"
       },
       {
         "kind": "ai",
-        "content": "Busco en la base de conocimiento la política de vacaciones según la antigüedad de la persona empleada.",
+        "content": "Busco en la base de conocimiento la política de vacaciones para conocer los días correspondientes según su antigüedad.",
         "tool_calls": [
           {
-            "id": "call_4147921595611723594",
+            "id": "call_9280884865710525800",
             "name": "search_knowledge_base",
             "args": {
-              "query": "vacaciones por antigüedad días laborables política Nimbus Logística"
+              "query": "días de vacaciones por antigüedad política"
             }
           }
         ],
@@ -52,27 +52,27 @@
       },
       {
         "kind": "tool",
-        "content": "[1] source: politica_vacaciones.md | sección: (inicio)\n# Política de Vacaciones\n\nEsta política regula el disfrute del periodo anual de descanso retribuido en Nimbus\nLogística. Se aplica a toda la plantilla con contrato indefinido o temporal, en\ncualquiera de los centros de trabajo y también a quienes trabajan en remoto.\n\nEl año de referencia es el año natural, del uno de enero al treinta y uno de diciembre.\nQuien se incorpora a lo largo del año genera la parte proporcional a los meses\ntrabajados, redondeada al alza al medio día más próximo.\n\n## Días por antigüedad\n\nEl número de jornadas de descanso retribuido crece con la permanencia en la compañía,\nsegún la siguiente escala.\n\nDurante los tres primeros años completos corresponden **catorce jornadas** al año.\n\nA partir del cuarto año cumplido y hasta el séptimo, la cifra pasa a **veintiuna\njornadas** anuales.\n\nDesde el octavo año cumplido en adelante, corresponden **veintiocho jornadas** al año.\n\nLa antigüedad se computa a fecha uno de enero. Quien cumple el cuarto u octavo\naniversario a lo largo del año pasa al tramo superior en el ejercicio siguiente, no en\nel corriente. Las jornadas se cuentan siempre en días laborables: los fines de semana y\nlos festivos comprendidos dentro de un periodo solicitado no restan del cómputo.\n\nLos periodos de excedencia no generan derecho y no computan a efectos de antigüedad\npara esta escala. Las bajas por enfermedad sí computan, y si coinciden con un periodo\nya aprobado, ese periodo se recupera íntegramente.\n\n[2] source: politica_gastos_viaje.md | sección: (inicio)\n# Política de Gastos de Viaje\n\nEsta política regula los desplazamientos por motivos de trabajo en Nimbus Logística: qué\nse reembolsa, con qué límites, cómo se aprueba y en qué plazo se cobra. No cubre la\ncompensación por trabajo a distancia, que se rige por la Política de Teletrabajo.\n\nEl criterio general es la razonabilidad. No existe una lista cerrada de conceptos\nadmitidos, sino un principio: se reembolsa el gasto necesario para hacer el trabajo, al\nnivel que una persona razonable elegiría pagando de su bolsillo.\n\n## Qué se reembolsa\n\nLos desplazamientos a otros centros de la compañía, a instalaciones de clientes, a\nproveedores y a congresos o formación aprobada.\n\nNo se reembolsa el desplazamiento habitual al centro de trabajo asignado, incluidas las\njornadas presenciales del modelo híbrido, por ser el trayecto ordinario entre el domicilio\ny el puesto.\n\nSí se reembolsa el desplazamiento a un centro distinto del asignado, aunque sea de la\npropia compañía, y el que se realiza fuera del horario habitual a petición de la empresa.\n\n## Transporte\n\nEl tren es el medio preferente en trayectos peninsulares de menos de cuatro horas. El\navión se usa por encima de ese umbral o cuando el coste total, incluyendo una noche de\nhotel evitada, resulte inferior.\n\nSe viaja en clase turista. La clase superior se admite únicamente en vuelos de más de seis\nhoras cuando hay actividad de trabajo el mismo día de la llegada, y requiere aprobación\nprevia.\n\nLos billetes se reservan con la mayor antelación posible a través de la agencia\ncorporativa. Una reserva hecha con menos de siete días suele costar el doble, de modo que\navisar pronto de un viaje previsible es parte del trabajo.\n\nEl vehículo propio se compensa a treinta céntimos por kilómetro, más peajes y\naparcamiento, cuando el transporte público no resulta viable o cuando se transporta\nmaterial. El seguro del vehículo corre por cuenta de la persona propietaria.\n\nLos taxis y los vehículos con conductor se reembolsan para los trayectos entre estación o\naeropuerto y destino, y en cualquier desplazamiento nocturno por motivos de seguridad.\n\n[3] source: onboarding_nuevos_empleados.md | sección: (inicio)\n# Onboarding de Nuevos Empleados\n\nEste documento describe el proceso de incorporación de una persona nueva en Nimbus\nLogística, desde el día previo a su llegada hasta que se considera plenamente\nautónoma. Define qué ocurre cada semana, quién es responsable de cada paso y qué se\nespera de la persona que se incorpora.\n\nEl proceso completo dura **cuatro semanas**. Ese es el plazo en el que una persona\nrecién contratada pasa de no conocer nada a operar con autonomía en su área, y está\npensado deliberadamente sin prisa: acelerarlo produce personas que parecen integradas y\nno lo están.\n\nEl seguimiento se lleva con la **checklist ONB-01**, un documento compartido entre la\npersona que se incorpora, su responsable y el área de Personas. La **checklist ONB-01**\ntiene un apartado por semana y se revisa en la reunión de cierre de cada una.\n\n## Antes del primer día\n\nPersonas confirma la documentación laboral y comunica la fecha de alta a Sistemas con\nal menos cinco días laborables de antelación.\n\nSistemas prepara el equipo informático, lo inscribe en la plataforma de gestión de\ndispositivos y deja creadas las cuentas de correo y de las herramientas básicas, sin\nactivar todavía. El equipo se entrega en mano el primer día, o se envía al domicilio\ncon tres días de margen cuando la incorporación es en remoto.\n\nLa persona responsable designa al acompañante y le avisa con una semana de antelación,\npara que pueda reservar tiempo en su agenda. Se envía además un correo de bienvenida\ncon la hora y el lugar del primer día, el nombre de quien recibirá a la persona y una\ndescripción breve de lo que ocurrirá esa primera jornada.",
+        "content": "[1] source: politica_vacaciones.md | sección: (inicio)\n# Política de Vacaciones\n\nEsta política regula el disfrute del periodo anual de descanso retribuido en Nimbus\nLogística. Se aplica a toda la plantilla con contrato indefinido o temporal, en\ncualquiera de los centros de trabajo y también a quienes trabajan en remoto.\n\nEl año de referencia es el año natural, del uno de enero al treinta y uno de diciembre.\nQuien se incorpora a lo largo del año genera la parte proporcional a los meses\ntrabajados, redondeada al alza al medio día más próximo.\n\n## Días por antigüedad\n\nEl número de jornadas de descanso retribuido crece con la permanencia en la compañía,\nsegún la siguiente escala.\n\nDurante los tres primeros años completos corresponden **catorce jornadas** al año.\n\nA partir del cuarto año cumplido y hasta el séptimo, la cifra pasa a **veintiuna\njornadas** anuales.\n\nDesde el octavo año cumplido en adelante, corresponden **veintiocho jornadas** al año.\n\nLa antigüedad se computa a fecha uno de enero. Quien cumple el cuarto u octavo\naniversario a lo largo del año pasa al tramo superior en el ejercicio siguiente, no en\nel corriente. Las jornadas se cuentan siempre en días laborables: los fines de semana y\nlos festivos comprendidos dentro de un periodo solicitado no restan del cómputo.\n\nLos periodos de excedencia no generan derecho y no computan a efectos de antigüedad\npara esta escala. Las bajas por enfermedad sí computan, y si coinciden con un periodo\nya aprobado, ese periodo se recupera íntegramente.\n\n[2] source: politica_formacion_desarrollo.md | sección: Movilidad interna\n## Movilidad interna\n\nLas vacantes internas se publican durante diez días laborables antes de abrir la búsqueda\nexterna. Cualquier persona con más de un año de antigüedad puede presentarse sin informar\npreviamente a su responsable actual.\n\nQuien cambia de área conserva su antigüedad y sus condiciones, y pasa por un proceso de\nincorporación reducido en el nuevo equipo, con acompañante asignado y una semana de\nadaptación.\n\nEl área de origen no puede bloquear un cambio. Puede negociar el plazo del relevo, con un\nmáximo de dos meses, para ordenar el traspaso de responsabilidades.\n\nLas estancias temporales en otro equipo, de entre uno y tres meses, se acuerdan entre las\ndos áreas y no requieren vacante abierta. Son la forma más barata de averiguar si un\ncambio de área tiene sentido antes de comprometerse a él.\n\n[3] source: politica_vacaciones.md | sección: Permisos retribuidos distintos del periodo anual\n## Permisos retribuidos distintos del periodo anual\n\nEsta política cubre el descanso anual. Los permisos que siguen son adicionales, no\nrestan de la escala por antigüedad y se solicitan por la misma herramienta.\n\nPor fallecimiento de familiar de primer grado corresponden cuatro jornadas, ampliables\na seis cuando requiera desplazamiento fuera de la provincia. Por familiar de segundo\ngrado, dos jornadas, ampliables a cuatro con desplazamiento.\n\nPor hospitalización o intervención quirúrgica sin hospitalización que requiera reposo\ndomiciliario de un familiar hasta segundo grado, cinco jornadas, que pueden disfrutarse\nde forma discontinua mientras dure la situación.\n\nPor matrimonio o registro de pareja de hecho, quince jornadas naturales consecutivas,\nque pueden encadenarse con el periodo anual previa aprobación.\n\nPor traslado de domicilio habitual, una jornada, o dos cuando implique cambio de\nlocalidad.\n\nPor deberes inexcusables de carácter público y personal, incluidos los exámenes\noficiales y las citaciones judiciales, el tiempo indispensable, acreditado con el\njustificante correspondiente.\n\nPara asistencia a consulta médica propia o acompañamiento a familiar dependiente, el\ntiempo necesario hasta un máximo de veinte horas al año, con justificante. Por encima\nde ese máximo se recupera o se descuenta del periodo anual, a elección de la persona.\n\n## Cómo se consulta el saldo\n\nEl saldo disponible, el consumido y el trasladado del año anterior aparecen en la ficha\npersonal de la herramienta de Personas, actualizados en tiempo real tras cada\naprobación.\n\nAnte cualquier discrepancia entre el saldo mostrado y el esperado, se abre un ticket a\nPersonas, que responde en cuarenta y ocho horas. Las correcciones se aplican con efecto\nretroactivo a la fecha en que se produjo el error, nunca a la fecha de la reclamación.",
         "tool_calls": [],
         "tool_name": "search_knowledge_base",
-        "tool_call_id": "call_4147921595611723594"
+        "tool_call_id": "call_9280884865710525800"
       },
       {
         "kind": "ai",
-        "content": "A Lucía Fernández Ortega, con una antigüedad de 10 años en la empresa, le corresponden **28 jornadas** de vacaciones este año (al encontrarse en el tramo de octavo año cumplido en adelante).\n\n*Fuente: politica_vacaciones.md.*",
+        "content": "Según la política de vacaciones (`politica_vacaciones.md`), a Lucía Fernández Ortega le corresponden **veintiocho jornadas** de vacaciones este año. \n\nEsto se debe a que su antigüedad a 1 de enero de 2026 es de 9 años (lo que supera el umbral del octavo año cumplido, establecido en veintiocho jornadas).",
         "tool_calls": [],
         "tool_name": null,
         "tool_call_id": null
       }
     ],
-    "final_answer": "A Lucía Fernández Ortega, con una antigüedad de 10 años en la empresa, le corresponden **28 jornadas** de vacaciones este año (al encontrarse en el tramo de octavo año cumplido en adelante).\n\n*Fuente: politica_vacaciones.md.*",
+    "final_answer": "Según la política de vacaciones (`politica_vacaciones.md`), a Lucía Fernández Ortega le corresponden **veintiocho jornadas** de vacaciones este año. \n\nEsto se debe a que su antigüedad a 1 de enero de 2026 es de 9 años (lo que supera el umbral del octavo año cumplido, establecido en veintiocho jornadas).",
     "tool_call_count": 2,
     "status": "ok",
-    "started_at": "2026-12-23T21:26:58+00:00",
-    "finished_at": "2026-12-23T21:27:03+00:00"
+    "started_at": "2026-12-24T00:37:02+00:00",
+    "finished_at": "2026-12-24T00:37:06+00:00"
   },
   {
-    "thread_id": "demo-20261223T212647Z",
+    "thread_id": "demo-20261224T003649Z",
     "turn_index": 2,
     "provider": "google_genai",
     "model": "gemini-flash-lite-latest",
@@ -87,10 +87,10 @@
       },
       {
         "kind": "ai",
-        "content": "Consulto la ficha de Andrés Muñoz Peña para conocer su fecha de alta y su antigüedad.",
+        "content": "Consulto la ficha de Andrés Muñoz Peña para conocer su antigüedad y datos relevantes para el cálculo de vacaciones.",
         "tool_calls": [
           {
-            "id": "call_1714698245366293003",
+            "id": "call_5468813458310361972",
             "name": "get_employee_record",
             "args": {
               "full_name": "Andrés Muñoz Peña"
@@ -102,20 +102,20 @@
       },
       {
         "kind": "tool",
-        "content": "id: E-103\nnombre: Andrés Muñoz Peña\ndepartamento: Finanzas\npuesto: Analista contable\nfecha_alta: 2021-02-01\nantiguedad_anios: 5\nubicacion: Oficina de Valencia, modalidad híbrida\ntipo_contrato: indefinido",
+        "content": "id: E-103\nnombre: Andrés Muñoz Peña\ndepartamento: Finanzas\npuesto: Analista contable\nfecha_alta: 2021-02-01\nubicacion: Oficina de Valencia, modalidad híbrida\ntipo_contrato: indefinido\nantiguedad_anios_hoy: 5\nantiguedad_anios_a_1_de_enero_de_2026: 4",
         "tool_calls": [],
         "tool_name": "get_employee_record",
-        "tool_call_id": "call_1714698245366293003"
+        "tool_call_id": "call_5468813458310361972"
       },
       {
         "kind": "ai",
-        "content": "Busco en la base de conocimiento los detalles de la política de vacaciones en función de la antigüedad.",
+        "content": "Busco en la base de conocimiento la política de vacaciones para verificar los días correspondientes según su antigüedad.",
         "tool_calls": [
           {
-            "id": "call_500612025150820668",
+            "id": "call_2136221319828409478",
             "name": "search_knowledge_base",
             "args": {
-              "query": "vacaciones por antigüedad días laborables política Nimbus Logística"
+              "query": "días de vacaciones por antigüedad política"
             }
           }
         ],
@@ -124,27 +124,27 @@
       },
       {
         "kind": "tool",
-        "content": "[1] source: politica_vacaciones.md | sección: (inicio)\n# Política de Vacaciones\n\nEsta política regula el disfrute del periodo anual de descanso retribuido en Nimbus\nLogística. Se aplica a toda la plantilla con contrato indefinido o temporal, en\ncualquiera de los centros de trabajo y también a quienes trabajan en remoto.\n\nEl año de referencia es el año natural, del uno de enero al treinta y uno de diciembre.\nQuien se incorpora a lo largo del año genera la parte proporcional a los meses\ntrabajados, redondeada al alza al medio día más próximo.\n\n## Días por antigüedad\n\nEl número de jornadas de descanso retribuido crece con la permanencia en la compañía,\nsegún la siguiente escala.\n\nDurante los tres primeros años completos corresponden **catorce jornadas** al año.\n\nA partir del cuarto año cumplido y hasta el séptimo, la cifra pasa a **veintiuna\njornadas** anuales.\n\nDesde el octavo año cumplido en adelante, corresponden **veintiocho jornadas** al año.\n\nLa antigüedad se computa a fecha uno de enero. Quien cumple el cuarto u octavo\naniversario a lo largo del año pasa al tramo superior en el ejercicio siguiente, no en\nel corriente. Las jornadas se cuentan siempre en días laborables: los fines de semana y\nlos festivos comprendidos dentro de un periodo solicitado no restan del cómputo.\n\nLos periodos de excedencia no generan derecho y no computan a efectos de antigüedad\npara esta escala. Las bajas por enfermedad sí computan, y si coinciden con un periodo\nya aprobado, ese periodo se recupera íntegramente.\n\n[2] source: politica_gastos_viaje.md | sección: (inicio)\n# Política de Gastos de Viaje\n\nEsta política regula los desplazamientos por motivos de trabajo en Nimbus Logística: qué\nse reembolsa, con qué límites, cómo se aprueba y en qué plazo se cobra. No cubre la\ncompensación por trabajo a distancia, que se rige por la Política de Teletrabajo.\n\nEl criterio general es la razonabilidad. No existe una lista cerrada de conceptos\nadmitidos, sino un principio: se reembolsa el gasto necesario para hacer el trabajo, al\nnivel que una persona razonable elegiría pagando de su bolsillo.\n\n## Qué se reembolsa\n\nLos desplazamientos a otros centros de la compañía, a instalaciones de clientes, a\nproveedores y a congresos o formación aprobada.\n\nNo se reembolsa el desplazamiento habitual al centro de trabajo asignado, incluidas las\njornadas presenciales del modelo híbrido, por ser el trayecto ordinario entre el domicilio\ny el puesto.\n\nSí se reembolsa el desplazamiento a un centro distinto del asignado, aunque sea de la\npropia compañía, y el que se realiza fuera del horario habitual a petición de la empresa.\n\n## Transporte\n\nEl tren es el medio preferente en trayectos peninsulares de menos de cuatro horas. El\navión se usa por encima de ese umbral o cuando el coste total, incluyendo una noche de\nhotel evitada, resulte inferior.\n\nSe viaja en clase turista. La clase superior se admite únicamente en vuelos de más de seis\nhoras cuando hay actividad de trabajo el mismo día de la llegada, y requiere aprobación\nprevia.\n\nLos billetes se reservan con la mayor antelación posible a través de la agencia\ncorporativa. Una reserva hecha con menos de siete días suele costar el doble, de modo que\navisar pronto de un viaje previsible es parte del trabajo.\n\nEl vehículo propio se compensa a treinta céntimos por kilómetro, más peajes y\naparcamiento, cuando el transporte público no resulta viable o cuando se transporta\nmaterial. El seguro del vehículo corre por cuenta de la persona propietaria.\n\nLos taxis y los vehículos con conductor se reembolsan para los trayectos entre estación o\naeropuerto y destino, y en cualquier desplazamiento nocturno por motivos de seguridad.\n\n[3] source: onboarding_nuevos_empleados.md | sección: (inicio)\n# Onboarding de Nuevos Empleados\n\nEste documento describe el proceso de incorporación de una persona nueva en Nimbus\nLogística, desde el día previo a su llegada hasta que se considera plenamente\nautónoma. Define qué ocurre cada semana, quién es responsable de cada paso y qué se\nespera de la persona que se incorpora.\n\nEl proceso completo dura **cuatro semanas**. Ese es el plazo en el que una persona\nrecién contratada pasa de no conocer nada a operar con autonomía en su área, y está\npensado deliberadamente sin prisa: acelerarlo produce personas que parecen integradas y\nno lo están.\n\nEl seguimiento se lleva con la **checklist ONB-01**, un documento compartido entre la\npersona que se incorpora, su responsable y el área de Personas. La **checklist ONB-01**\ntiene un apartado por semana y se revisa en la reunión de cierre de cada una.\n\n## Antes del primer día\n\nPersonas confirma la documentación laboral y comunica la fecha de alta a Sistemas con\nal menos cinco días laborables de antelación.\n\nSistemas prepara el equipo informático, lo inscribe en la plataforma de gestión de\ndispositivos y deja creadas las cuentas de correo y de las herramientas básicas, sin\nactivar todavía. El equipo se entrega en mano el primer día, o se envía al domicilio\ncon tres días de margen cuando la incorporación es en remoto.\n\nLa persona responsable designa al acompañante y le avisa con una semana de antelación,\npara que pueda reservar tiempo en su agenda. Se envía además un correo de bienvenida\ncon la hora y el lugar del primer día, el nombre de quien recibirá a la persona y una\ndescripción breve de lo que ocurrirá esa primera jornada.",
+        "content": "[1] source: politica_vacaciones.md | sección: (inicio)\n# Política de Vacaciones\n\nEsta política regula el disfrute del periodo anual de descanso retribuido en Nimbus\nLogística. Se aplica a toda la plantilla con contrato indefinido o temporal, en\ncualquiera de los centros de trabajo y también a quienes trabajan en remoto.\n\nEl año de referencia es el año natural, del uno de enero al treinta y uno de diciembre.\nQuien se incorpora a lo largo del año genera la parte proporcional a los meses\ntrabajados, redondeada al alza al medio día más próximo.\n\n## Días por antigüedad\n\nEl número de jornadas de descanso retribuido crece con la permanencia en la compañía,\nsegún la siguiente escala.\n\nDurante los tres primeros años completos corresponden **catorce jornadas** al año.\n\nA partir del cuarto año cumplido y hasta el séptimo, la cifra pasa a **veintiuna\njornadas** anuales.\n\nDesde el octavo año cumplido en adelante, corresponden **veintiocho jornadas** al año.\n\nLa antigüedad se computa a fecha uno de enero. Quien cumple el cuarto u octavo\naniversario a lo largo del año pasa al tramo superior en el ejercicio siguiente, no en\nel corriente. Las jornadas se cuentan siempre en días laborables: los fines de semana y\nlos festivos comprendidos dentro de un periodo solicitado no restan del cómputo.\n\nLos periodos de excedencia no generan derecho y no computan a efectos de antigüedad\npara esta escala. Las bajas por enfermedad sí computan, y si coinciden con un periodo\nya aprobado, ese periodo se recupera íntegramente.\n\n[2] source: politica_formacion_desarrollo.md | sección: Movilidad interna\n## Movilidad interna\n\nLas vacantes internas se publican durante diez días laborables antes de abrir la búsqueda\nexterna. Cualquier persona con más de un año de antigüedad puede presentarse sin informar\npreviamente a su responsable actual.\n\nQuien cambia de área conserva su antigüedad y sus condiciones, y pasa por un proceso de\nincorporación reducido en el nuevo equipo, con acompañante asignado y una semana de\nadaptación.\n\nEl área de origen no puede bloquear un cambio. Puede negociar el plazo del relevo, con un\nmáximo de dos meses, para ordenar el traspaso de responsabilidades.\n\nLas estancias temporales en otro equipo, de entre uno y tres meses, se acuerdan entre las\ndos áreas y no requieren vacante abierta. Son la forma más barata de averiguar si un\ncambio de área tiene sentido antes de comprometerse a él.\n\n[3] source: politica_vacaciones.md | sección: Permisos retribuidos distintos del periodo anual\n## Permisos retribuidos distintos del periodo anual\n\nEsta política cubre el descanso anual. Los permisos que siguen son adicionales, no\nrestan de la escala por antigüedad y se solicitan por la misma herramienta.\n\nPor fallecimiento de familiar de primer grado corresponden cuatro jornadas, ampliables\na seis cuando requiera desplazamiento fuera de la provincia. Por familiar de segundo\ngrado, dos jornadas, ampliables a cuatro con desplazamiento.\n\nPor hospitalización o intervención quirúrgica sin hospitalización que requiera reposo\ndomiciliario de un familiar hasta segundo grado, cinco jornadas, que pueden disfrutarse\nde forma discontinua mientras dure la situación.\n\nPor matrimonio o registro de pareja de hecho, quince jornadas naturales consecutivas,\nque pueden encadenarse con el periodo anual previa aprobación.\n\nPor traslado de domicilio habitual, una jornada, o dos cuando implique cambio de\nlocalidad.\n\nPor deberes inexcusables de carácter público y personal, incluidos los exámenes\noficiales y las citaciones judiciales, el tiempo indispensable, acreditado con el\njustificante correspondiente.\n\nPara asistencia a consulta médica propia o acompañamiento a familiar dependiente, el\ntiempo necesario hasta un máximo de veinte horas al año, con justificante. Por encima\nde ese máximo se recupera o se descuenta del periodo anual, a elección de la persona.\n\n## Cómo se consulta el saldo\n\nEl saldo disponible, el consumido y el trasladado del año anterior aparecen en la ficha\npersonal de la herramienta de Personas, actualizados en tiempo real tras cada\naprobación.\n\nAnte cualquier discrepancia entre el saldo mostrado y el esperado, se abre un ticket a\nPersonas, que responde en cuarenta y ocho horas. Las correcciones se aplican con efecto\nretroactivo a la fecha en que se produjo el error, nunca a la fecha de la reclamación.",
         "tool_calls": [],
         "tool_name": "search_knowledge_base",
-        "tool_call_id": "call_500612025150820668"
+        "tool_call_id": "call_2136221319828409478"
       },
       {
         "kind": "ai",
-        "content": "A Andrés Muñoz Peña, con una antigüedad de 5 años en la empresa (incorporado el 1 de febrero de 2021), le corresponden **21 jornadas** de vacaciones este año (al encontrarse en el tramo de entre el cuarto y el séptimo año cumplido).\n\n*Fuente: politica_vacaciones.md.*",
+        "content": "Según la política de vacaciones (`politica_vacaciones.md`), a Andrés Muñoz Peña le corresponden **veintiuna jornadas** de vacaciones este año.\n\nSu antigüedad a 1 de enero de 2026 es de 4 años, por lo que se encuentra en el tramo a partir del cuarto año cumplido y hasta el séptimo (veintiuna jornadas anuales).",
         "tool_calls": [],
         "tool_name": null,
         "tool_call_id": null
       }
     ],
-    "final_answer": "A Andrés Muñoz Peña, con una antigüedad de 5 años en la empresa (incorporado el 1 de febrero de 2021), le corresponden **21 jornadas** de vacaciones este año (al encontrarse en el tramo de entre el cuarto y el séptimo año cumplido).\n\n*Fuente: politica_vacaciones.md.*",
+    "final_answer": "Según la política de vacaciones (`politica_vacaciones.md`), a Andrés Muñoz Peña le corresponden **veintiuna jornadas** de vacaciones este año.\n\nSu antigüedad a 1 de enero de 2026 es de 4 años, por lo que se encuentra en el tramo a partir del cuarto año cumplido y hasta el séptimo (veintiuna jornadas anuales).",
     "tool_call_count": 2,
     "status": "ok",
-    "started_at": "2026-12-23T21:27:03+00:00",
-    "finished_at": "2026-12-23T21:27:14+00:00"
+    "started_at": "2026-12-24T00:37:06+00:00",
+    "finished_at": "2026-12-24T00:37:09+00:00"
   },
   {
-    "thread_id": "demo-20261223T212647Z",
+    "thread_id": "demo-20261224T003649Z",
     "turn_index": 3,
     "provider": "google_genai",
     "model": "gemini-flash-lite-latest",
@@ -159,20 +159,20 @@
       },
       {
         "kind": "ai",
-        "content": "Al principio de la conversación preguntaste por **Lucía Fernández Ortega**, y le corresponden **28 jornadas** de vacaciones este año.",
+        "content": "La primera persona por la que preguntaste fue **Lucía Fernández Ortega**, y le corresponden **veintiocho jornadas** de vacaciones este año.",
         "tool_calls": [],
         "tool_name": null,
         "tool_call_id": null
       }
     ],
-    "final_answer": "Al principio de la conversación preguntaste por **Lucía Fernández Ortega**, y le corresponden **28 jornadas** de vacaciones este año.",
+    "final_answer": "La primera persona por la que preguntaste fue **Lucía Fernández Ortega**, y le corresponden **veintiocho jornadas** de vacaciones este año.",
     "tool_call_count": 0,
     "status": "ok",
-    "started_at": "2026-12-23T21:27:14+00:00",
-    "finished_at": "2026-12-23T21:27:15+00:00"
+    "started_at": "2026-12-24T00:37:09+00:00",
+    "finished_at": "2026-12-24T00:37:10+00:00"
   },
   {
-    "thread_id": "demo-20261223T212647Z-failure",
+    "thread_id": "demo-20261224T003649Z-failure",
     "turn_index": 1,
     "provider": "google_genai",
     "model": "gemini-flash-lite-latest",
@@ -190,7 +190,7 @@
         "content": "Consulto la ficha de Ramiro Benítez para conocer su ubicación y modalidad de trabajo actuales.",
         "tool_calls": [
           {
-            "id": "call_15248874050765220469",
+            "id": "call_8046009599422843013",
             "name": "get_employee_record",
             "args": {
               "full_name": "Ramiro Benítez"
@@ -205,24 +205,24 @@
         "content": "ERROR: no existe ninguna persona empleada llamada 'Ramiro Benítez' en el directorio. Pide al usuario el nombre completo y correcto.",
         "tool_calls": [],
         "tool_name": "get_employee_record",
-        "tool_call_id": "call_15248874050765220469"
+        "tool_call_id": "call_8046009599422843013"
       },
       {
         "kind": "ai",
-        "content": "No he encontrado a ninguna persona llamada Ramiro Benítez en el directorio. ¿Podrías indicarme su nombre completo o si se escribe de otra manera?",
+        "content": "No he encontrado a ninguna persona empleada llamada \"Ramiro Benítez\" en el directorio. ¿Podrías indicarme su nombre completo y correcto para que pueda comprobar su situación y la política de teletrabajo?",
         "tool_calls": [],
         "tool_name": null,
         "tool_call_id": null
       }
     ],
-    "final_answer": "No he encontrado a ninguna persona llamada Ramiro Benítez en el directorio. ¿Podrías indicarme su nombre completo o si se escribe de otra manera?",
+    "final_answer": "No he encontrado a ninguna persona empleada llamada \"Ramiro Benítez\" en el directorio. ¿Podrías indicarme su nombre completo y correcto para que pueda comprobar su situación y la política de teletrabajo?",
     "tool_call_count": 1,
     "status": "ok",
-    "started_at": "2026-12-23T21:27:15+00:00",
-    "finished_at": "2026-12-23T21:27:19+00:00"
+    "started_at": "2026-12-24T00:37:10+00:00",
+    "finished_at": "2026-12-24T00:37:11+00:00"
   },
   {
-    "thread_id": "demo-20261223T212647Z-ambiguity",
+    "thread_id": "demo-20261224T003649Z-ambiguity",
     "turn_index": 1,
     "provider": "google_genai",
     "model": "gemini-flash-lite-latest",
@@ -237,10 +237,10 @@
       },
       {
         "kind": "ai",
-        "content": "Consulto la ficha de Lucía para conocer su ubicación y modalidad de trabajo actual.",
+        "content": "Consulto la ficha de Lucía para conocer su departamento, puesto y modalidad de trabajo.",
         "tool_calls": [
           {
-            "id": "call_2804218099725502039",
+            "id": "call_6892198693223767735",
             "name": "get_employee_record",
             "args": {
               "full_name": "Lucía"
@@ -255,20 +255,20 @@
         "content": "ERROR: nombre ambiguo, 'Lucía' coincide con varias personas: Lucía Fernández Ortega; Lucía Martín Gómez. Pide al usuario que indique el nombre completo.",
         "tool_calls": [],
         "tool_name": "get_employee_record",
-        "tool_call_id": "call_2804218099725502039"
+        "tool_call_id": "call_6892198693223767735"
       },
       {
         "kind": "ai",
-        "content": "Para poder consultar su situación, ¿podrías indicarme el apellido completo de Lucía (por ejemplo, Lucía Fernández Ortega o Lucía Martín Gómez)?",
+        "content": "Hay varias personas llamadas Lucía en la empresa (Lucía Fernández Ortega y Lucía Martín Gómez). ¿Podrías indicarme el nombre completo de cuál de ellas deseas consultar?",
         "tool_calls": [],
         "tool_name": null,
         "tool_call_id": null
       }
     ],
-    "final_answer": "Para poder consultar su situación, ¿podrías indicarme el apellido completo de Lucía (por ejemplo, Lucía Fernández Ortega o Lucía Martín Gómez)?",
+    "final_answer": "Hay varias personas llamadas Lucía en la empresa (Lucía Fernández Ortega y Lucía Martín Gómez). ¿Podrías indicarme el nombre completo de cuál de ellas deseas consultar?",
     "tool_call_count": 1,
     "status": "ok",
-    "started_at": "2026-12-23T21:27:19+00:00",
-    "finished_at": "2026-12-23T21:27:21+00:00"
+    "started_at": "2026-12-24T00:37:11+00:00",
+    "finished_at": "2026-12-24T00:37:13+00:00"
   }
 ]

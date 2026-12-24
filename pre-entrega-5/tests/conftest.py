@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Iterator, Sequence
 
@@ -13,12 +14,16 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.tools import BaseTool
+from pinecone.exceptions import NotFoundException
 
 from react_agent import config
 from react_agent.config import CONFIG_ENV_VAR, ENV_OVERRIDES, LLM_MODEL_ENV_VAR, get_settings
 from react_agent.directory import EmployeeDirectory
 from react_agent.knowledge_base import FakeKnowledgeBase
 from react_agent.tools import build_tools
+
+# Fixed clock for seniority, so the tests do not change result every year.
+TODAY: date = date(2026, 12, 23)
 
 BASE_CONFIG: dict[str, Any] = {
     "llm_provider": "google_genai",
@@ -111,17 +116,32 @@ class StaticRetriever(BaseRetriever):
 
 
 class FakeIndexHandle:
-    """What FakePinecone.Index(name) returns; records deletes."""
+    """What FakePinecone.Index(name) returns: ids per namespace, with recorded deletes."""
 
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, vectors: dict[str, set[str]] | None = None) -> None:
         self.name = name
         self.deleted: list[dict[str, Any]] = []
+        # namespace -> vector ids
+        self.vectors: dict[str, set[str]] = dict(vectors or {})
 
     def delete(self, **kwargs: Any) -> None:
         self.deleted.append(kwargs)
+        namespace = kwargs["namespace"]
+        if namespace not in self.vectors:
+            raise NotFoundException(status=404, reason="Namespace not found")
+        if kwargs.get("delete_all"):
+            del self.vectors[namespace]
+        else:
+            self.vectors[namespace] -= set(kwargs["ids"])
+
+    def list(self, namespace: str) -> Iterator[list[str]]:
+        ids = sorted(self.vectors.get(namespace, set()))
+        for start in range(0, len(ids), 2):
+            yield ids[start : start + 2]
 
     def describe_index_stats(self) -> dict[str, Any]:
-        return {"dimension": 384, "namespaces": {}, "total_vector_count": 0}
+        return {"dimension": 384,
+                "namespaces": {name: {"vector_count": len(ids)} for name, ids in self.vectors.items()}}
 
 
 class FakePinecone:
@@ -132,7 +152,9 @@ class FakePinecone:
         indexes: dict[str, dict[str, Any]] | None = None,
         ready_after: int = 0,
         names_via_method: bool = True,
+        vectors: dict[str, set[str]] | None = None,
     ) -> None:
+        self.vectors = vectors
         self.indexes: dict[str, dict[str, Any]] = dict(indexes or {})
         self.created: list[dict[str, Any]] = []
         self.describe_calls = 0
@@ -165,7 +187,7 @@ class FakePinecone:
         return _Description()
 
     def Index(self, name: str) -> FakeIndexHandle:  # noqa: N802 - mirrors the SDK's name
-        return FakeIndexHandle(name)
+        return FakeIndexHandle(name, self.vectors)
 
 
 def make_chunks(specs: Sequence[tuple[str, int, str]]) -> list[Document]:
@@ -247,7 +269,7 @@ def fake_kb(offline_config: None) -> FakeKnowledgeBase:
 @pytest.fixture
 def tools(fake_kb: FakeKnowledgeBase, directory: EmployeeDirectory) -> list[BaseTool]:
     """The real tools over offline dependencies."""
-    return build_tools(fake_kb, directory)
+    return build_tools(fake_kb, directory, today=lambda: TODAY)
 
 
 @pytest.fixture

@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages.utils import count_tokens_approximately
 from langgraph.checkpoint.memory import InMemorySaver
 
-from react_agent.graph import build_graph
+from react_agent.graph import CUT_MARKER, build_graph, build_window
 from react_agent.prompts import SYSTEM_PROMPT
 from tests.conftest import scripted_model, tool_call
 
@@ -38,7 +39,7 @@ async def test_scripted_two_tool_run_produces_two_observations_and_ends(tools):
 
     tool_messages = [m for m in result["messages"] if isinstance(m, ToolMessage)]
     assert [m.name for m in tool_messages] == ["get_employee_record", "search_knowledge_base"]
-    assert "antiguedad_anios: 10" in tool_messages[0].content
+    assert "antiguedad_anios_hoy: 10" in tool_messages[0].content
     assert "politica_vacaciones.md" in tool_messages[1].content
     assert result["messages"][-1].content.startswith("Le corresponden")
 
@@ -93,3 +94,25 @@ async def test_unexpected_tool_exception_becomes_a_tool_message(tools):
     tool_message = next(m for m in result["messages"] if isinstance(m, ToolMessage))
     assert tool_message.status == "error"
     assert result["messages"][-1].content == "fin"
+
+
+def test_an_oversized_tool_output_is_shortened_and_the_question_kept():
+    messages = [
+        HumanMessage("vieja"), AIMessage("respuesta vieja"),
+        HumanMessage("¿Cuántos días?"),
+        tool_call("search_knowledge_base", {"query": "días"}, "c1"),
+        ToolMessage("x" * 40_000, tool_call_id="c1", name="search_knowledge_base"),
+    ]
+    window = build_window(messages, max_tokens=2_000)
+
+    assert [type(m) for m in window] == [SystemMessage, HumanMessage, AIMessage, ToolMessage]
+    assert window[1].content == "¿Cuántos días?"
+    assert window[3].content.endswith(CUT_MARKER) and window[3].tool_call_id == "c1"
+    assert count_tokens_approximately(window) <= 2_000
+    assert len(messages[4].content) == 40_000  # the stored history is untouched
+
+
+def test_an_oversized_question_is_shortened_instead_of_dropped():
+    window = build_window([HumanMessage("pregunta " * 8_000)], max_tokens=2_000)
+    assert len(window) == 2 and window[1].content.startswith("pregunta")
+    assert count_tokens_approximately(window) <= 2_000
