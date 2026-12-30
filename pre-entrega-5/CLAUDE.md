@@ -11,6 +11,7 @@
 
 ## Layout
 - Source code lives in `src/react_agent/`; tests in `tests/`; data in `data/`; traces in `traces/`.
+- `docs/` holds the architecture guide: `architecture.md` (Spanish) and `architecture.en.md` (English), kept in sync.
 - No code at the repository root. Configuration files only.
 - The project is self-contained: the hybrid retriever lives in `src/react_agent/retrieval/` and its corpus in `data/docs/`.
   Never import, install or modify another course repository (e.g. Pre-Entrega 4).

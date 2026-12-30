@@ -74,6 +74,9 @@ src/react_agent/
 └── cli.py             interactive chat on a thread_id
 ```
 
+The classes, the flows and their diagrams are explained in the
+[architecture guide](docs/architecture.en.md).
+
 ## Prerequisites
 
 - **Python 3.12**
