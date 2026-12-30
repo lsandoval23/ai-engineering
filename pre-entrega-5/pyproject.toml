@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "react-agent"
+version = "0.1.0"
+description = "Pre-Entrega 5: async LangGraph ReAct agent with persistent memory (AsyncSqliteSaver) and a hybrid knowledge-base tool"
+requires-python = ">=3.12"
+# Runtime pins live in requirements.txt (exact versions, dated). This list stays empty on
+# purpose so `pip install -e .` only registers the package and never re-resolves versions.
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-m 'not integration'"
+markers = [
+    "integration: needs an LLM key, PINECONE_API_KEY, network and an ingested index; deselected by default",
+]

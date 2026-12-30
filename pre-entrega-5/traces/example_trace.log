@@ -1,0 +1,44 @@
+# 1. Multi-step turn
+=== thread=demo-20261224T003649Z turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=2
+USER     ¿Cuántos días de vacaciones le corresponden este año a Lucía Fernández Ortega según la política vigente?
+REASON   Consulto la ficha de Lucía Fernández Ortega para conocer su antigüedad y datos relevantes para el cálculo de vacaciones.
+ACT      get_employee_record({"full_name": "Lucía Fernández Ortega"})
+OBSERVE  [get_employee_record] id: E-101 nombre: Lucía Fernández Ortega departamento: Ingeniería de Plataforma puesto: Ingeniera SRE con perfil de administración fecha_alta: 2016-03-14 ubicacion: Oficina central de Madrid, modalidad híbrida tipo_contrato: indefinido antiguedad_anios_hoy: 10 antiguedad_anios_a_1_de_enero_de_2026: 9
+REASON   Busco en la base de conocimiento la política de vacaciones para conocer los días correspondientes según su antigüedad.
+ACT      search_knowledge_base({"query": "días de vacaciones por antigüedad política"})
+OBSERVE  [search_knowledge_base] [1] source: politica_vacaciones.md | sección: (inicio) # Política de Vacaciones Esta política regula el disfrute del periodo anual de descanso retribuido en Nimbus Logística. Se aplica a toda la plantilla con contrato indefinido o temporal, en cualquiera de los centros de trabajo y también a quienes trabajan en remoto. El año de referencia es el año natural, del uno de enero al treinta y uno de d…
+ANSWER   Según la política de vacaciones (`politica_vacaciones.md`), a Lucía Fernández Ortega le corresponden **veintiocho jornadas** de vacaciones este año. Esto se debe a que su antigüedad a 1 de enero de 2026 es de 9 años (lo que supera el umbral del octavo año cumplido, establecido en veintiocho jornadas).
+
+CHECK turn 1 tool calls: 2 (expected >= 2): PASS
+# 2. Memory turn (same thread_id)
+=== thread=demo-20261224T003649Z turn=2 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=2
+USER     ¿Y a Andrés Muñoz Peña?
+REASON   Consulto la ficha de Andrés Muñoz Peña para conocer su antigüedad y datos relevantes para el cálculo de vacaciones.
+ACT      get_employee_record({"full_name": "Andrés Muñoz Peña"})
+OBSERVE  [get_employee_record] id: E-103 nombre: Andrés Muñoz Peña departamento: Finanzas puesto: Analista contable fecha_alta: 2021-02-01 ubicacion: Oficina de Valencia, modalidad híbrida tipo_contrato: indefinido antiguedad_anios_hoy: 5 antiguedad_anios_a_1_de_enero_de_2026: 4
+REASON   Busco en la base de conocimiento la política de vacaciones para verificar los días correspondientes según su antigüedad.
+ACT      search_knowledge_base({"query": "días de vacaciones por antigüedad política"})
+OBSERVE  [search_knowledge_base] [1] source: politica_vacaciones.md | sección: (inicio) # Política de Vacaciones Esta política regula el disfrute del periodo anual de descanso retribuido en Nimbus Logística. Se aplica a toda la plantilla con contrato indefinido o temporal, en cualquiera de los centros de trabajo y también a quienes trabajan en remoto. El año de referencia es el año natural, del uno de enero al treinta y uno de d…
+ANSWER   Según la política de vacaciones (`politica_vacaciones.md`), a Andrés Muñoz Peña le corresponden **veintiuna jornadas** de vacaciones este año. Su antigüedad a 1 de enero de 2026 es de 4 años, por lo que se encuentra en el tramo a partir del cuarto año cumplido y hasta el séptimo (veintiuna jornadas anuales).
+
+Restored 12 messages for thread demo-20261224T003649Z after reopening the DB
+# 3. Restart check (reopened AsyncSqliteSaver)
+=== thread=demo-20261224T003649Z turn=3 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=0
+USER     Recuérdame: ¿por qué persona te pregunté al principio de esta conversación y cuántos días le correspondían?
+ANSWER   La primera persona por la que preguntaste fue **Lucía Fernández Ortega**, y le corresponden **veintiocho jornadas** de vacaciones este año.
+
+# 4. Failure path (unknown employee, new thread)
+=== thread=demo-20261224T003649Z-failure turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=1
+USER     ¿Puede Ramiro Benítez teletrabajar tres días a la semana?
+REASON   Consulto la ficha de Ramiro Benítez para conocer su ubicación y modalidad de trabajo actuales.
+ACT      get_employee_record({"full_name": "Ramiro Benítez"})
+OBSERVE  [get_employee_record] ERROR: no existe ninguna persona empleada llamada 'Ramiro Benítez' en el directorio. Pide al usuario el nombre completo y correcto.
+ANSWER   No he encontrado a ninguna persona empleada llamada "Ramiro Benítez" en el directorio. ¿Podrías indicarme su nombre completo y correcto para que pueda comprobar su situación y la política de teletrabajo?
+
+# 5. Ambiguity path (first name only, new thread)
+=== thread=demo-20261224T003649Z-ambiguity turn=1 model=google_genai:gemini-flash-lite-latest status=ok tool_calls=1
+USER     ¿Puede Lucía teletrabajar?
+REASON   Consulto la ficha de Lucía para conocer su departamento, puesto y modalidad de trabajo.
+ACT      get_employee_record({"full_name": "Lucía"})
+OBSERVE  [get_employee_record] ERROR: nombre ambiguo, 'Lucía' coincide con varias personas: Lucía Fernández Ortega; Lucía Martín Gómez. Pide al usuario que indique el nombre completo.
+ANSWER   Hay varias personas llamadas Lucía en la empresa (Lucía Fernández Ortega y Lucía Martín Gómez). ¿Podrías indicarme el nombre completo de cuál de ellas deseas consultar?
